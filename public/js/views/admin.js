@@ -196,6 +196,8 @@ async function openPlayer(id, root) {
 
     <h3>Moderation</h3>
     <div class="row gap wrap">
+      <button class="btn small" data-imp="sandbox" title="Play a throwaway copy of this account in a new tab: nothing is saved">🧪 Open sandbox copy</button>
+      <button class="btn small ghost danger" data-imp="real" title="Open the player's real account in a new tab: every change is real and logged">👤 Open real account</button>
       ${d.online ? '<button class="btn small" data-kick>Kick</button>' : ''}
       ${d.banned ? '<button class="btn small" data-unban>Unban</button>' : `<input data-ban-reason placeholder="Ban reason" maxlength="200"><select data-ban-hours><option value="24">24 hours</option><option value="168">7 days</option><option value="720">30 days</option><option value="0">Permanent</option></select><button class="btn small danger" data-ban>Ban</button>`}
       <button class="btn small" data-reset-pw>Reset password</button>
@@ -245,6 +247,14 @@ async function openPlayer(id, root) {
     if ('boost' in t.dataset || 'unboost' in t.dataset) {
       const r = await run(act('admin_xp_boost', { id, mult: 'unboost' in t.dataset ? 1 : Number(q('[data-b-mult]').value) || 1, hours: Number(q('[data-b-hours]').value) }), 'unboost' in t.dataset ? 'XP boost removed.' : 'XP boost set.');
       if (r !== undefined) { m.close(); openPlayer(id, root); loadPlayers(root); }
+      return;
+    }
+    if (t.dataset.imp) {
+      if (t.dataset.imp === 'real' && !confirm('Open the REAL account? Everything you do there changes the player\'s account and is logged.')) return;
+      const w = window.open('about:blank', '_blank'); // opened right away so popup blockers allow it
+      const r = await run(act('admin_impersonate', { id, mode: t.dataset.imp }));
+      if (r?.token && w) w.location.href = `/?imp=${encodeURIComponent(r.token)}#/combat`;
+      else w?.close();
       return;
     }
     if ('kick' in t.dataset) { await run(act('admin_kick', { id }), 'Player kicked.'); done(); }

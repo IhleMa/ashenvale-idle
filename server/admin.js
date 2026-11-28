@@ -163,12 +163,12 @@ export function adminActions(game) {
       const accounts = store.allPlayerNames();
       const mem = process.memoryUsage();
       return {
-        online: game.sessions.size, accounts: accounts.length, uptime: Math.round((Date.now() - game.startedAt) / 1000),
+        online: [...game.sessions.values()].filter(x => !x.sandbox).length, accounts: accounts.length, uptime: Math.round((Date.now() - game.startedAt) / 1000),
         memoryMb: Math.round(mem.rss / 1048576), buildId: game.buildId, node: process.version,
         groups: game.groups.size, coopBattles: [...game.groups.values()].filter(g => g.battle).length,
         auction: game.auction.stats(), settings: game.settings.values, settingDefs: SETTING_DEFS, tls: game.tls?.status() || null,
         admins: admins.list(), log: admins.log.slice(-60).reverse(), announcements: game.announcements.active(),
-        onlineNames: [...game.sessions.values()].map(s => s.player.name),
+        onlineNames: [...game.sessions.values()].map(x => (x.sandbox ? `🧪 ${x.player.name} (sandbox)` : x.player.name)),
       };
     },
     admin_players(s, d) {
@@ -263,6 +263,14 @@ export function adminActions(game) {
       const detail = res.map(r => `${r.name} ${r.from}→${r.to}`).join(', ');
       admins.audit(s.player.name, 'give_xp', acc.username, `${d.mode} ${d.amount} (${d.target}): ${detail}`);
       return { results: res };
+    },
+    // open a player's account in a new tab: "sandbox" = a throwaway copy (nothing is saved, other players are out of
+    // reach), "real" = their actual account (every action is logged)
+    admin_impersonate(s, d) {
+      const { acc, p } = loadById(d.id);
+      if (!p) fail('This account has no game data yet');
+      const mode = d.mode === 'real' ? 'real' : 'sandbox';
+      return { token: game.createImpersonation(s.player, acc, mode), mode };
     },
     // XP multiplier for one player (e.g. to try out classes): mult 1 removes it; hours 0 = until removed
     admin_xp_boost(s, d) {

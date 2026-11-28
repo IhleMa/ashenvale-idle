@@ -221,14 +221,18 @@ const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
 function handleUpgrade(req, socket, head) {
   const url = new URL(req.url, 'http://localhost');
   if (url.pathname !== '/ws') return socket.destroy();
-  const account = accountFromToken(store, url.searchParams.get('token'));
-  if (!account || isBanned(account)) { socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n'); return socket.destroy(); }
+  // ?imp=…: an admin's tab looking at a player's account (sandbox copy or the real one), see Game.createImpersonation
+  const impTok = url.searchParams.get('imp');
+  const found = impTok ? game.impersonation(impTok) : null;
+  const account = impTok ? found?.account : accountFromToken(store, url.searchParams.get('token'));
+  if (!account || (!impTok && isBanned(account))) { socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n'); return socket.destroy(); }
   wss.handleUpgrade(req, socket, head, ws => {
-    const session = game.connect(ws, account);
+    let session;
+    try { session = game.connect(ws, account, found?.imp || null); } catch (e) { log('connect failed:', e.message); return ws.close(4002, 'Could not open the account'); }
     ws.isAlive = true;
     ws.on('pong', () => { ws.isAlive = true; });
     ws.on('message', data => game.handleMessage(session, ws, data.toString()));
-    ws.on('close', () => game.disconnect(ws, account.id));
+    ws.on('close', () => game.disconnect(ws, session.player.id));
     ws.on('error', () => {});
   });
 }

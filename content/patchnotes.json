@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "id": "2026-11-28",
+      "date": "2026-11-28",
+      "title": "Admins: open a player's account",
+      "sections": [
+        {
+          "heading": "Admin",
+          "items": [
+            "In the admin player window, \"🧪 Open sandbox copy\" opens a throwaway copy of the player's account in a new tab. You can play it freely: nothing is saved, it doesn't show up as online, and the Auction House, groups, arena attacks, mail, leaderboards and balance stats are out of reach.",
+            "\"👤 Open real account\" opens the player's actual account in a new tab to fix things for them. Every change is real, and every action is written to the admin log.",
+            "Your own tab stays logged in as you; a banner shows which account a tab belongs to."
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-11-26",
       "date": "2026-11-26",
       "title": "Fight duration and XP per second",

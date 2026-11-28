@@ -35,6 +35,9 @@ import { RIFT, riftWaves, riftScale, riftHooks, affixesFor, maxStartTier, riftTh
 
 const { GameError } = L;
 const SAVE_NOW = new Set(['ascend', 'ah_list', 'ah_buy', 'ah_cancel', 'collect_mail', 'town_speedup', 'expedition_speedup']);
+// actions a sandbox copy can't do: they reach other players, the shared economy or the admin's own account
+const SANDBOX_PREFIXES = ['ah_', 'group_', 'arena_attack', 'arena_set_party', 'collect_mail', 'suggest', 'inspect_player', 'ack_announcements'];
+const SANDBOX_BLOCKED = type => typeof type === 'string' && SANDBOX_PREFIXES.some(p => type.startsWith(p));
 const READ_ONLY = new Set(['get_rankings', 'inspect_player', 'ah_search', 'ah_mine', 'arena_view', 'my_suggestions']);
 const fail = m => { throw new GameError(m); };
 
@@ -149,22 +152,27 @@ export class Game {
   // ------------------------------------------------------------------ connections
   isAdmin(account) { return !!this.admins?.has(account.username.toLowerCase()); }
 
-  connect(ws, account) {
-    let player = this.store.loadPlayer(account.id);
-    if (!player) { player = L.newPlayer(account); this.store.savePlayerSoon(player); }
+  // imp: an admin looking at this account (admin_impersonate): "real" joins the player's own session, "sandbox" plays
+  // a throwaway copy that is never saved and stays invisible to everyone else
+  connect(ws, account, imp = null) {
+    let player = imp?.mode === 'sandbox' ? null : this.store.loadPlayer(account.id);
+    if (imp?.mode === 'sandbox') {
+      player = this.sessions.get(imp.sandboxId)?.player || this.sandboxCopy(account, imp);
+    } else if (!player) { player = L.newPlayer(account); this.store.savePlayerSoon(player); }
     L.migratePlayer(player);
     let s = this.sessions.get(player.id);
     const first = !s;
     if (!s) {
-      s = { player, sockets: new Set(), solo: null, stateDirty: true, actionTokens: 40, lastRefill: Date.now() };
+      s = { player, sockets: new Set(), solo: null, stateDirty: true, actionTokens: 40, lastRefill: Date.now(), ...(imp?.mode === 'sandbox' ? { sandbox: true } : {}) };
       this.sessions.set(player.id, s);
     }
+    if (imp) { ws.imp = imp; this.admins.audit(imp.adminName, imp.mode === 'sandbox' ? 'view_sandbox' : 'view_real', account.username, imp.mode === 'sandbox' ? 'opened a sandbox copy' : 'opened the real account'); }
     if (s.graceTimer) { clearTimeout(s.graceTimer); s.graceTimer = null; } // reconnected within the grace period
     s.sockets.add(ws);
-    this.send(ws, { t: 'welcome', playerId: player.id, name: player.name, serverTime: Date.now(), buildId: this.buildId, config: { version: CONFIG.version }, isAdmin: this.isAdmin(account), motd: this.settings.get('motd') || '', auction: { feePct: this.settings.get('auctionFeePct'), taxPct: this.settings.get('auctionTaxPct') }, premium: { minutesPerCrystal: this.settings.get('premiumMinutesPerCrystal') } });
+    this.send(ws, { t: 'welcome', playerId: player.id, name: player.name, serverTime: Date.now(), buildId: this.buildId, config: { version: CONFIG.version }, isAdmin: !imp && this.isAdmin(account), ...(imp ? { impersonation: { mode: imp.mode, admin: imp.adminName, name: account.username } } : {}), motd: this.settings.get('motd') || '', auction: { feePct: this.settings.get('auctionFeePct'), taxPct: this.settings.get('auctionTaxPct') }, premium: { minutesPerCrystal: this.settings.get('premiumMinutesPerCrystal') } });
     this.send(ws, { t: 'cosmetics', map: this.cosmeticMap() });
     Q.ensureQuests(player); // before offline progress, so it counts toward today's quests
-    if (first) this.handleOffline(s);
+    if (first && !s.sandbox) this.handleOffline(s);
     L.maybeAutoRefreshRecruits(player, this.assets.get());
     s.stateDirty = true;
     this.flushState(s);
@@ -178,6 +186,30 @@ export class Game {
     this.send(ws, { t: 'announcements', list: this.announcements.active().slice(0, 20), unseen: this.announcements.unseenFor(player).map(a => a.id) });
     this.onlineDirty = true;
     return s;
+  }
+
+  // ---- admins viewing a player's account (admin_impersonate → a link with a token for a new tab)
+  createImpersonation(admin, account, mode) {
+    this.impTokens ||= new Map();
+    const now = Date.now();
+    for (const [k, v] of this.impTokens) if (v.exp < now) this.impTokens.delete(k);
+    const token = crypto.randomBytes(18).toString('hex');
+    this.impTokens.set(token, { accountId: account.id, adminId: admin.id, adminName: admin.name, mode, sandboxId: `sbx${admin.id}x${account.id}`.replace(/[^a-z0-9]/gi, ''), exp: now + 12 * 3600e3 });
+    return token;
+  }
+  impersonation(token) {
+    const imp = this.impTokens?.get(String(token || ''));
+    if (!imp || imp.exp < Date.now()) return null;
+    const account = this.store.findAccountById(imp.accountId);
+    return account ? { account, imp } : null;
+  }
+  sandboxCopy(account, imp) {
+    const real = this.sessions.get(account.id)?.player || this.store.loadPlayer(account.id);
+    if (!real) throw new Error('No game data');
+    const copy = JSON.parse(JSON.stringify(real));
+    copy.id = imp.sandboxId;
+    copy.sandbox = true; // never saved (Store.savePlayerSoon)
+    return copy;
   }
 
   disconnect(ws, playerId) {
@@ -252,7 +284,10 @@ export class Game {
     if (msg.t === 'ping') return this.send(ws, { t: 'pong', id: msg.id, serverTime: now });
     if (msg.t !== 'action') return;
     const isAdminAction = typeof msg.type === 'string' && msg.type.startsWith('admin_');
-    if (isAdminAction && !this.admins?.has(s.player.name)) return this.send(ws, { t: 'result', id: msg.id, ok: false, error: 'Admins only' });
+    if (isAdminAction && (ws.imp || !this.admins?.has(s.player.name))) return this.send(ws, { t: 'result', id: msg.id, ok: false, error: 'Admins only' });
+    // an admin in a sandbox copy can't reach other players or the economy; in a real account every change is logged
+    if (ws.imp?.mode === 'sandbox' && SANDBOX_BLOCKED(msg.type)) return this.send(ws, { t: 'result', id: msg.id, ok: false, error: 'Not available in a sandbox copy (it would affect other players)' });
+    if (ws.imp?.mode === 'real' && !READ_ONLY.has(msg.type) && !['battle_resync', 'pinnacle_view'].includes(msg.type) && typeof msg.type === 'string') this.admins.audit(ws.imp.adminName, 'as_player', s.player.name, `${msg.type}${msg.payload && Object.keys(msg.payload).length ? ' ' + JSON.stringify(msg.payload).slice(0, 160) : ''}`);
     const handler = isAdminAction ? this.adminActions[msg.type] : this.actions[msg.type];
     if (!handler) return this.send(ws, { t: 'result', id: msg.id, ok: false, error: 'Unknown action' });
     try {
@@ -735,7 +770,7 @@ export class Game {
     const players = fight.participants.map(part => ({ part, ss: this.sessions.get(part.id) })).map(x => ({ ...x, p: x.ss?.player || this.store.loadPlayer(x.part.id) })).filter(x => x.p);
     // pinnacle: one leaderboard entry for the whole party
     let rank = false;
-    if (fight.kind === 'pinnacle' && won) rank = this.pinnacle.record(fight.bossId, b, players.map(x => ({ id: x.p.id, name: x.p.name })));
+    if (fight.kind === 'pinnacle' && won && !players.some(x => x.p.sandbox)) rank = this.pinnacle.record(fight.bossId, b, players.map(x => ({ id: x.p.id, name: x.p.name })));
     for (const { part, ss, p } of players) {
       const chars = part.chars.map(id => p.characters[id]).filter(Boolean);
       const summary = { result: b.state, kind: fight.kind, zoneId: fight.zoneId || null, group: fight.group, duration: Math.round(b.time * 10) / 10 };
@@ -886,7 +921,7 @@ export class Game {
 
   // bestiary kills + quest progress after any finished battle
   afterBattle(p, b, gold = 0, xp = 0) {
-    try { this.balance.recordBattle(p, b, { gold, xp }); } catch (e) { this.log(`balance stats: ${e.message}`); }
+    if (!p.sandbox) try { this.balance.recordBattle(p, b, { gold, xp }); } catch (e) { this.log(`balance stats: ${e.message}`); } // admin sandboxes stay out of the stats
     for (const m of L.recordBestiary(p, { kills: b.kills })) this.toast(p.id, `📖 Bestiary mastery ${'★'.repeat(m.level)} — ${m.name}: you now deal more damage to it.`, 'achievement');
     this.questDone(p, Q.onBattle(p, { won: b.state === 'victory', kills: b.kills, gold }));
   }
@@ -1164,7 +1199,7 @@ export class Game {
   broadcastOnline() {
     this.onlineDirty = false;
     this.lastOnlineSent = Date.now();
-    const list = [...this.sessions.values()].map(s => {
+    const list = [...this.sessions.values()].filter(s => !s.sandbox).map(s => {
       const h = L.hero(s.player);
       return { id: s.player.id, name: s.player.name, bot: this.showBot(s.player.id), hero: h ? { name: h.name, classId: h.classId, subclass: h.subclass || null, level: h.level } : null, inGroup: !!this.groupOf(s.player.id) };
     });

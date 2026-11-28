@@ -10,6 +10,14 @@ let manualClose = false;
 let restartingUntil = 0; // during a server restart, retry quickly instead of backing off
 
 export function getToken() { try { return localStorage.getItem(TOKEN_KEY); } catch { return null; } }
+// an admin's tab looking at a player's account: the ?imp= token from the admin panel, kept for this tab only
+const IMP_KEY = 'ashenvale.imp';
+try {
+  const u = new URL(location.href), t = u.searchParams.get('imp');
+  if (t) { sessionStorage.setItem(IMP_KEY, t); u.searchParams.delete('imp'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
+} catch { /* ignore */ }
+export function getImp() { try { return sessionStorage.getItem(IMP_KEY); } catch { return null; } }
+export function clearImp() { try { sessionStorage.removeItem(IMP_KEY); } catch { /* ignore */ } }
 export function setToken(t) { try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ } }
 
 export async function apiPost(path, body) {
@@ -20,11 +28,12 @@ export async function apiPost(path, body) {
 }
 
 export function connect() {
-  const token = getToken();
-  if (!token) return;
+  const imp = getImp();
+  const token = imp ? null : getToken();
+  if (!token && !imp) return;
   manualClose = false;
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-  ws = new WebSocket(`${proto}://${location.host}/ws?token=${encodeURIComponent(token)}`);
+  ws = new WebSocket(`${proto}://${location.host}/ws?${imp ? `imp=${encodeURIComponent(imp)}` : `token=${encodeURIComponent(token)}`}`);
   bus.emit('connection', 'connecting');
   let opened = false;
   ws.onopen = () => { opened = true; reconnectDelay = 1000; bus.emit('connection', 'online'); };
@@ -40,6 +49,7 @@ export function connect() {
     bus.emit('msg:' + msg.t, msg);
   };
   ws.onclose = ev => {
+    if (ev.code === 4002 || (imp && !opened && ev.code !== 1006)) { bus.emit('connection', 'offline'); bus.emit('imp_ended'); return; }
     if (ev.code === 4001) { // removed by an admin: don't reconnect automatically
       for (const p of pending.values()) p.reject(new Error('Disconnected'));
       pending.clear();
@@ -59,7 +69,7 @@ export function connect() {
       // Server reachable but socket refused → the session token is invalid: back to login
       fetch('/api/health', { cache: 'no-store' }).then(r => {
         // server is up but refused our session → token invalid (never during a restart window)
-        if (r.ok && Date.now() >= restartingUntil) { setToken(null); bus.emit('logout'); } else retry();
+        if (r.ok && Date.now() >= restartingUntil) { if (imp) bus.emit('imp_ended'); else { setToken(null); bus.emit('logout'); } } else retry();
       }).catch(retry);
       return;
     }

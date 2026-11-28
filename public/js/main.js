@@ -3,7 +3,7 @@ import { featureLock, FEATURE_LABELS } from '/shared/unlocks.js';
 import { MATERIALS } from '/shared/data/town.js';
 import { classLabel, subclassesOf } from '/shared/data/subclasses.js';
 import { bus, state, hero } from './state.js';
-import { connect, disconnect, apiPost, getToken, setToken, act } from './net.js';
+import { connect, disconnect, apiPost, getToken, setToken, act, getImp, clearImp } from './net.js';
 import { loadAssets, portrait } from './assets.js';
 import { esc, fmt, toast, modal, run, initTooltips, duration, bar, framed, heroNameHtml } from './ui.js';
 import { xpToNext, CONFIG } from '/shared/config.js';
@@ -66,6 +66,7 @@ document.getElementById('auth-form').addEventListener('submit', async e => {
 });
 
 export async function logout() {
+  if (getImp()) { clearImp(); disconnect(); window.close(); document.body.innerHTML = '<p style="padding:40px">You can close this tab.</p>'; return; } // an admin's view of a player: never log the admin out
   const token = getToken();
   disconnect();
   setToken(null);
@@ -241,7 +242,20 @@ function reloadSoon(reason) {
   setTimeout(tryReload, 1500);
 }
 let motdShown = false;
+// an admin looking at a player's account (sandbox copy or the real one): a banner that can't be missed
+function impBanner(m) {
+  let el = document.getElementById('imp-banner');
+  if (!m.impersonation) { el?.remove(); return; }
+  const i = m.impersonation, real = i.mode === 'real';
+  if (!el) { el = document.createElement('div'); el.id = 'imp-banner'; document.body.prepend(el); document.body.classList.add('has-imp-banner'); }
+  el.className = real ? 'real' : 'sandbox';
+  el.innerHTML = `${real ? '⚠ <b>REAL ACCOUNT</b> of' : '🧪 <b>Sandbox copy</b> of'} <b>${esc(i.name)}</b> — ${real ? 'every change is real and logged in the admin log' : 'nothing is saved, other players are out of reach'} <button class="btn tiny" data-imp-close>Close</button>`;
+  el.querySelector('[data-imp-close]').onclick = () => logout();
+  document.title = `${real ? '⚠' : '🧪'} ${i.name} · Ashenvale`;
+}
+bus.on('imp_ended', () => banner('This admin view has ended (expired or the server restarted). Open it again from the admin panel. <button class="btn tiny" onclick="window.close()">Close tab</button>', 'warn'));
 bus.on('msg:welcome', m => {
+  impBanner(m);
   if (m.premium) state.premiumRate = m.premium.minutesPerCrystal;
   if (m.auction) { state.ahFee = m.auction.feePct; state.ahTax = m.auction.taxPct; }
   if (!!m.isAdmin !== !!state.isAdmin) { state.isAdmin = !!m.isAdmin; renderNav(); route(); }
@@ -433,4 +447,4 @@ loadAssets().then(() => {
   // views that were rendered before artwork loaded get refreshed
   if (current) requestRender();
 });
-if (getToken()) startGame(); else showAuth();
+if (getToken() || getImp()) startGame(); else showAuth();

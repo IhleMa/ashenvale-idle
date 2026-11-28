@@ -93,7 +93,7 @@ export class Store {
     this.players.set(id, p);
     return p;
   }
-  savePlayerSoon(player) { this.players.set(player.id, player); this.dirty.add(player.id); }
+  savePlayerSoon(player) { if (player.sandbox) return; this.players.set(player.id, player); this.dirty.add(player.id); } // admin sandbox copies are never saved
 
   // ------------------------------------------------------------------ shared documents (settings, auction house, ...)
   getDoc(key, fallback) {
