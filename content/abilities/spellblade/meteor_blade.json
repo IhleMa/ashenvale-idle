@@ -4,18 +4,21 @@
   "subclass": "battlemage",
   "unlockLevel": 1,
   "type": "damage",
-  "description": "Spell: 220% magic damage to every enemy.",
+  "description": "Weapon: 200% physical damage to the target. Consumes every Burn on every enemy: +25% damage per Burn stack consumed.",
   "cost": 35,
   "cooldown": 15,
   "target": "enemy",
-  "area": true,
-  "blade": "spell",
+  "blade": "weapon",
   "effects": [
     {
       "kind": "damage",
-      "stat": "magPower",
-      "power": 2.2,
-      "school": "magical"
+      "stat": "physPower",
+      "power": 2.0,
+      "school": "physical",
+      "consumeStacks": {
+        "status": "burn",
+        "perStack": 0.25
+      }
     }
   ],
   "defaultRule": {
@@ -23,13 +26,12 @@
     "mode": "all",
     "conditions": [
       {
-        "type": "enemies_alive",
-        "cmp": ">=",
-        "value": 2
+        "type": "enemy_has_status",
+        "status": "burn"
       }
     ],
     "target": {
-      "selector": "all_enemies"
+      "selector": "enemy_current"
     },
     "targetConditions": []
   },

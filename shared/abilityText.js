@@ -65,6 +65,8 @@ export function effText(eff, classId, opts = {}) {
       const exB = (eff.executeBelowByRank ? eff.executeBelowByRank[Math.min(eff.executeBelowByRank.length, opts.rank || 1) - 1] : eff.executeBelow || 0) + (eff.executeBelowAdd || 0);
       if (exB) t += eff.executeStacks ? `; against targets below ${pct(exB)} health +${pct(eff.executeStacks.perStack)} for every ${statusLink(eff.executeStacks.status)} stack on them` : `, ×${eff.executeMult || 2} against targets below ${pct(exB)} health`;
       if (eff.splash) t += `, and ${pct(eff.splash)} of that to every other enemy`;
+      if (eff.consumeStacks) t += `; consumes every ${statusLink(eff.consumeStacks.status)} on every enemy for +${pct(eff.consumeStacks.perStack)} damage per stack`;
+      if (eff.onHit) t += `; every hit also ${eff.onHit.map(e => effText(e, classId, { ...opts, withStatus: false }).replace(/^applies/, 'adds')).join(', ')}`;
       if (eff.critResource) t += `; a critical hit refunds ${eff.critResource} ${resourceName(classId)}`;
       if (eff.critIfStatus) t += `; always crits against targets with ${statusLink(eff.critIfStatus)}`;
       if (eff.followUp) t += `; against targets below ${pct(eff.followUp.below)} health it hits again for ${pct(eff.followUp.mult)}`;

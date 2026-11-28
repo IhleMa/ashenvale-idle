@@ -423,8 +423,11 @@ function applyEffect(b, src, tgt, eff, abilityId) {
     case 'damage': {
       if (!tgt.alive) return;
       const hits = eff.hits || 1;
+      // consumeStacks { status, perStack }: removes that status from every enemy (whoever applied it) and hits harder
+      // per stack consumed (Meteor Blade: Burn)
+      const stackMult = eff.consumeStacks ? consumeStacksMult(b, src, eff.consumeStacks) : 1;
       for (let i = 0; i < hits && tgt.alive; i++) {
-        let amount = effPower(src, eff.stat) * eff.power * rm;
+        let amount = effPower(src, eff.stat) * eff.power * rm * stackMult;
         // execute: below a health threshold (by rank, plus mutators) the hit is stronger — a fixed multiplier, or
         // per stack of a status on the target (Rogue Execute: per Bleed stack)
         const exBelow = (eff.executeBelowByRank ? eff.executeBelowByRank[Math.min(eff.executeBelowByRank.length, src.ranks?.[abilityId] || 1) - 1] : eff.executeBelow || 0) + (eff.executeBelowAdd || 0);
@@ -678,6 +681,19 @@ function tryReaction(b, src, tgt, id) {
     if (next) { b.chaining = true; src.castMult = (prev || 1) * boost * 0.5; for (const e of r.effects) applyEffect(b, src, next, e, r.ability || null); src.castMult = prev; b.chaining = false; }
   }
   return true;
+}
+
+function consumeStacksMult(b, src, cs) {
+  let stacks = 0;
+  for (const e of enemiesOf(b, src)) {
+    const mine = e.statuses.filter(s => s.id === cs.status);
+    if (!mine.length) continue;
+    stacks += mine.reduce((n, s) => n + (s.stacks || 1), 0);
+    e.statuses = e.statuses.filter(s => !mine.includes(s));
+    emit(b, { type: 'cleanse', src: src.uid, tgt: e.uid, status: cs.status });
+  }
+  if (stacks) emit(b, { type: 'proc', src: src.uid, tgt: src.uid, name: `${stacks} ${STATUSES[cs.status]?.name || cs.status} stack${stacks > 1 ? 's' : ''} consumed (+${Math.round(stacks * cs.perStack * 100)}%)` });
+  return 1 + stacks * (cs.perStack || 0);
 }
 
 // ---------------------------------------------------------------- consuming damage over time (Reap)

@@ -3,12 +3,13 @@
     {
       "id": "2026-11-29",
       "date": "2026-11-29",
-      "title": "Flame Lash burns",
+      "title": "Flame Lash burns, Meteor Blade consumes the fire",
       "sections": [
         {
           "heading": "Spellblade",
           "items": [
-            "Flame Lash now also applies Burn to every enemy (15% magic power per second for 6 seconds, stacks up to 3 times)."
+            "Flame Lash now also applies Burn to every enemy (15% magic power per second for 6 seconds, stacks up to 3 times).",
+            "Meteor Blade (Battlemage) reworked: a weapon ability now (it uses Arcana and leaves an Edge charge) that deals 200% physical damage to a single target. It consumes every Burn on every enemy — whoever applied it — for +25% damage per Burn stack consumed."
           ]
         }
       ]
