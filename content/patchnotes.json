@@ -1,6 +1,19 @@
 {
   "entries": [
     {
+      "id": "2026-11-29",
+      "date": "2026-11-29",
+      "title": "Flame Lash burns",
+      "sections": [
+        {
+          "heading": "Spellblade",
+          "items": [
+            "Flame Lash now also applies Burn to every enemy (15% magic power per second for 6 seconds, stacks up to 3 times)."
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-11-28",
       "date": "2026-11-28",
       "title": "Admins: open a player's account",

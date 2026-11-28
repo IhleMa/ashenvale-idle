@@ -3,7 +3,7 @@
   "classId": "spellblade",
   "unlockLevel": 8,
   "type": "damage",
-  "description": "Spell: 280% magic damage to the target, and 25% of that to every other enemy.",
+  "description": "Spell: 280% magic damage to the target, and 25% of that to every other enemy. Sets every enemy on fire: Burn for 15% magic power per second for 6 seconds.",
   "cost": 22,
   "cooldown": 8,
   "target": "enemy",
@@ -15,6 +15,14 @@
       "power": 2.8,
       "school": "magical",
       "splash": 0.25
+    },
+    {
+      "kind": "status",
+      "status": "burn",
+      "duration": 6,
+      "stat": "magPower",
+      "power": 0.15,
+      "allEnemies": true
     }
   ],
   "defaultRule": {
