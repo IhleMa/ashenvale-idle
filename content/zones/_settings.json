@@ -17,76 +17,76 @@
     "lootMult": 1.5,
     "zones": {
       "whispering_woods": {
-        "hp": 3.2,
-        "damage": 3.2,
-        "bossHp": 2.3,
-        "bossDamage": 2.3
+        "hp": 10.7,
+        "damage": 10.7,
+        "bossHp": 7.6,
+        "bossDamage": 7.6
       },
       "ashen_barrows": {
-        "hp": 3.3,
-        "damage": 3.3,
-        "bossHp": 2.4,
-        "bossDamage": 2.4
+        "hp": 9.8,
+        "damage": 9.8,
+        "bossHp": 7.1,
+        "bossDamage": 7.1
       },
       "mirefen_marsh": {
-        "hp": 3.7,
-        "damage": 3.7,
-        "bossHp": 2.0,
-        "bossDamage": 2.0
+        "hp": 10.0,
+        "damage": 10.0,
+        "bossHp": 5.5,
+        "bossDamage": 5.5
       },
       "emberfall_caverns": {
-        "hp": 4.8,
-        "damage": 4.8,
-        "bossHp": 2.0,
-        "bossDamage": 2.0
+        "hp": 11.9,
+        "damage": 11.9,
+        "bossHp": 5.0,
+        "bossDamage": 5.0
       },
       "sunscorch_dunes": {
-        "hp": 6.0,
-        "damage": 6.0,
-        "bossHp": 4.0,
-        "bossDamage": 4.0
+        "hp": 13.3,
+        "damage": 13.3,
+        "bossHp": 8.9,
+        "bossDamage": 8.9
       },
       "sunken_temple": {
-        "hp": 7.6,
-        "damage": 7.6,
-        "bossHp": 4.5,
-        "bossDamage": 4.5
+        "hp": 15.4,
+        "damage": 15.4,
+        "bossHp": 9.0,
+        "bossDamage": 9.0
       },
       "frostpeak": {
-        "hp": 11.6,
-        "damage": 11.6,
-        "bossHp": 5.8,
-        "bossDamage": 5.8
+        "hp": 21.2,
+        "damage": 21.2,
+        "bossHp": 10.4,
+        "bossDamage": 10.4
       },
       "stormspire_heights": {
-        "hp": 11.0,
-        "damage": 11.0,
-        "bossHp": 6.9,
-        "bossDamage": 6.9
+        "hp": 18.1,
+        "damage": 18.1,
+        "bossHp": 11.2,
+        "bossDamage": 11.2
       },
       "crimson_keep": {
-        "hp": 14.7,
-        "damage": 14.7,
-        "bossHp": 10.0,
-        "bossDamage": 10.0
+        "hp": 21.9,
+        "damage": 21.9,
+        "bossHp": 14.7,
+        "bossDamage": 14.7
       },
       "shadowfell": {
-        "hp": 20.1,
-        "damage": 20.1,
-        "bossHp": 7.4,
-        "bossDamage": 7.4
+        "hp": 26.9,
+        "damage": 26.9,
+        "bossHp": 9.8,
+        "bossDamage": 9.8
       },
       "dragonbone_wastes": {
-        "hp": 22.4,
-        "damage": 22.4,
-        "bossHp": 10.6,
-        "bossDamage": 10.6
-      },
-      "voidscar": {
-        "hp": 31,
-        "damage": 31,
+        "hp": 27.2,
+        "damage": 27.2,
         "bossHp": 12.7,
         "bossDamage": 12.7
+      },
+      "voidscar": {
+        "hp": 31.8,
+        "damage": 31.8,
+        "bossHp": 13.7,
+        "bossDamage": 13.7
       }
     },
     "enemiesPerFight": [
