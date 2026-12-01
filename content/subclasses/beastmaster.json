@@ -41,14 +41,13 @@
         "3": {
           "name": "Pack Mark",
           "ability": "hunters_mark",
-          "description": "Hunter's Mark lasts longer and also Exposes the prey.",
+          "description": "Hunter's Mark also Exposes the prey for 12 seconds.",
           "changes": {
-            "duration": 5,
             "effects": [
               {
                 "kind": "status",
                 "status": "exposed",
-                "duration": 8
+                "duration": 12
               }
             ]
           }

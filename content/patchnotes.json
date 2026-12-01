@@ -29,6 +29,14 @@
           "items": [
             "\"⬇ Export all players\" on the admin dashboard downloads every real player's game data (no bots) as one compressed file — for balancing."
           ]
+        },
+        {
+          "heading": "Ranger",
+          "items": [
+            "Hunter's Mark reworked: the mark has no duration — it stays until one of your ranger abilities hits the target. That ability deals 15% more damage and pops the mark. Rank 2: popping it gives back 15 Focus. Rank 3: a 20% chance that the mark stays on the target. (No more 10% increased damage taken.)",
+            "Pack Mark (Beastmaster): instead of a longer mark, Hunter's Mark Exposes the prey for 12 seconds.",
+            "Rapid Fire rank 3 (Lock and Load): while Rapid Fire is active, every basic attack gives back 4 Focus (instead of lowering Kill Shot's cooldown)."
+          ]
         }
       ]
     },

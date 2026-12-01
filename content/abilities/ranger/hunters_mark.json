@@ -3,18 +3,69 @@
   "classId": "ranger",
   "unlockLevel": 6,
   "type": "debuff",
-  "description": "Mark a target: it takes 10% increased damage for 15 seconds.",
+  "description": "Mark a target until you pop it: the next ranger ability of yours that hits it deals 15% more damage and removes the mark.",
   "cost": 10,
   "cooldown": 8,
   "target": "enemy",
-  "effects": [{ "kind": "status", "status": "marked", "duration": 15 }],
+  "effects": [
+    {
+      "kind": "status",
+      "status": "marked",
+      "duration": 999,
+      "extra": {
+        "popMore": 0.15
+      }
+    }
+  ],
   "defaultRule": {
     "enabled": true,
     "mode": "all",
-    "conditions": [{ "type": "always" }],
-    "target": { "selector": "enemy_highest_hp" },
-    "targetConditions": [{ "type": "target_missing_status", "status": "marked" }]
+    "conditions": [
+      {
+        "type": "always"
+      }
+    ],
+    "target": {
+      "selector": "enemy_highest_hp"
+    },
+    "targetConditions": [
+      {
+        "type": "target_missing_status",
+        "status": "marked"
+      }
+    ]
   },
   "priority": 55,
-  "order": 320
+  "order": 320,
+  "rankEffects": {
+    "2": {
+      "name": "Focused Prey",
+      "description": "Popping the mark also gives back 15 Focus.",
+      "changes": {
+        "set": {
+          "status": {
+            "extra": {
+              "popMore": 0.15,
+              "popResource": 15
+            }
+          }
+        }
+      }
+    },
+    "3": {
+      "name": "Relentless Hunt",
+      "description": "Popping the mark has a 20% chance to leave it on the target.",
+      "changes": {
+        "set": {
+          "status": {
+            "extra": {
+              "popMore": 0.15,
+              "popResource": 15,
+              "keepChance": 0.2
+            }
+          }
+        }
+      }
+    }
+  }
 }

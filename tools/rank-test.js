@@ -76,11 +76,36 @@ const steps = (b, k) => { for (let i = 0; i < k; i++) C.stepBattle(b); };
   assert.ok(!y.enemies.some(e => has(e, 'poison')));
   ok('Multi-Shot 2: 25% chance per enemy for Serpent Sting poison');
 }
-{ // Rapid Fire 3
-  const x = setup('ranger', 'rapid_fire', 3); x.cast(x.me); x.me.cooldowns.kill_shot = 10;
-  C.__test.applyEffect(x.b, x.me, x.enemies[0], { kind: 'damage', stat: 'physPower', power: 1, school: 'physical' }, 'aimed_shot');
-  assert.equal(x.me.cooldowns.kill_shot, 9);
-  ok('Rapid Fire 3: hits lower Kill Shot\'s cooldown');
+{ // Rapid Fire 3: basic attacks restore Focus while it lasts
+  const focusAfterAuto = rank => {
+    const x = setup('ranger', 'rapid_fire', rank); x.cast(x.me);
+    x.me.loadout = []; x.me.resource = 10; x.me.actionTimer = 0;
+    C.stepBattle(x.b);
+    return x.me.resource;
+  };
+  assert.ok(focusAfterAuto(3) >= focusAfterAuto(2) + 4 - 0.01, `${focusAfterAuto(3)} vs ${focusAfterAuto(2)}`);
+  ok('Rapid Fire 3: basic attacks give back Focus while it is active');
+}
+{ // Hunter's Mark: stays until a ranger ability pops it — 15% more damage, rank 2 Focus back, rank 3 a chance to stay
+  const pop = (rank, rng = 0.5) => {
+    const x = setup('ranger', 'hunters_mark', rank);
+    x.b.rng = () => rng;
+    const shot = () => { C.__test.applyEffect(x.b, x.me, x.enemies[0], { kind: 'damage', stat: 'physPower', power: 1, school: 'physical' }, 'aimed_shot'); return C.drainEvents(x.b).find(e => e.type === 'damage' && e.ability === 'aimed_shot').amount; };
+    const plain = shot();
+    x.cast();
+    const st = x.enemies[0].statuses.find(s => s.id === 'marked');
+    assert.ok(st.remaining > 500, 'no real duration');
+    x.me.resource = 0;
+    const popped = shot();
+    return { ratio: popped / plain, left: has(x.enemies[0], 'marked'), focus: x.me.resource };
+  };
+  const r1 = pop(1);
+  assert.ok(Math.abs(r1.ratio - 1.15) < 0.02, `×${r1.ratio}`); assert.equal(r1.left, false); assert.equal(r1.focus, 0);
+  ok('Hunter\'s Mark 1: the next ranger ability deals 15% more damage and pops the mark');
+  assert.equal(pop(2).focus, 15);
+  ok('Hunter\'s Mark 2: popping gives back 15 Focus');
+  assert.equal(pop(3, 0.1).left, true); assert.equal(pop(3, 0.5).left, false);
+  ok('Hunter\'s Mark 3: 20% chance that the mark stays');
 }
 { // Agony 3
   const x = setup('warlock', 'agony', 3); x.b.rng = () => 0.05; x.cast(); steps(x.b, 25);

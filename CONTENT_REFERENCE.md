@@ -342,7 +342,7 @@ Target selectors (`target.selector`):
 | [`exposed`](content/statuses/exposed.json) | Exposed | debuff | Takes 15% increased damage. |
 | [`assassins_mark`](content/statuses/assassins_mark.json) | Assassin's Mark | debuff | Records the damage its caster deals. When it runs out, 150% of the recorded damage is dealt again. |
 | [`opportunist`](content/statuses/opportunist.json) | Opportunist | buff | Every direct hit on an exposed enemy restores resource. |
-| [`marked`](content/statuses/marked.json) | Hunter's Mark | debuff | Takes 10% increased damage. |
+| [`marked`](content/statuses/marked.json) | Hunter's Mark | debuff | Hunted: the next ranger ability of the hunter that hits it deals more damage and pops the mark. Stays until popped. |
 | [`sundered`](content/statuses/sundered.json) | Sundered | debuff | Defense reduced by 30%. |
 | [`necrotic`](content/statuses/necrotic.json) | Necrotic Wound | debuff | Healing received reduced by 8% per stack. |
 | [`curse`](content/statuses/curse.json) | Curse | debuff | Shadow damage over time, healing received halved. |

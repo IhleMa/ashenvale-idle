@@ -395,6 +395,8 @@ function act(b, u) {
   const ba = u.basicAttack;
   dealDamage(b, u, target, effPower(u, ba.stat) * ba.power, { school: ba.school, ability: null });
   if (u.resourceDef?.onHit) u.resource = Math.min(u.resourceMax, u.resource + u.resourceDef.onHit);
+  // basicResource (Rapid Fire rank 3): basic attacks restore resource while the buff lasts
+  if (u.resourceDef) for (const s of u.statuses) if (s.basicResource) u.resource = Math.min(u.resourceMax, u.resource + s.basicResource);
   // doubleStrike (unique passive, e.g. Twinfang): a chance that the basic attack hits a second time — a full basic
   // attack of its own (can crit, counts as a hit)
   const ds = u.passives?.doubleStrike || 0;
@@ -447,8 +449,9 @@ function applyEffect(b, src, tgt, eff, abilityId) {
       // consumeStacks { status, perStack }: removes that status from every enemy (whoever applied it) and hits harder
       // per stack consumed (Meteor Blade: Burn)
       const stackMult = eff.consumeStacks ? consumeStacksMult(b, src, eff.consumeStacks) : 1;
+      const mark = eff.proc ? null : poppableMark(src, tgt, abilityId);
       for (let i = 0; i < hits && tgt.alive; i++) {
-        let amount = effPower(src, eff.stat) * eff.power * rm * stackMult;
+        let amount = effPower(src, eff.stat) * eff.power * rm * stackMult * (mark ? 1 + mark.popMore : 1);
         // execute: below a health threshold (by rank, plus mutators) the hit is stronger — a fixed multiplier, or
         // per stack of a status on the target (Rogue Execute: per Bleed stack)
         const exBelow = (eff.executeBelowByRank ? eff.executeBelowByRank[Math.min(eff.executeBelowByRank.length, src.ranks?.[abilityId] || 1) - 1] : eff.executeBelow || 0) + (eff.executeBelowAdd || 0);
@@ -474,6 +477,7 @@ function applyEffect(b, src, tgt, eff, abilityId) {
         // life drain: heal the caster for part of the damage (more for each of its own different debuffs on the target)
         if (dealt > 0 && (eff.lifesteal || eff.lifestealPerDebuff) && src.alive) healUnit(b, src, src, dealt * ((eff.lifesteal || 0) + (eff.lifestealPerDebuff || 0) * ownDebuffs), abilityId);
       }
+      if (mark) popMark(b, src, tgt, mark);
       // splash: a share of the power also hits every other enemy (Flame Lash)
       if (eff.splash) for (const e of enemiesOf(b, src)) if (e !== tgt) dealDamage(b, src, e, effPower(src, eff.stat) * eff.power * eff.splash * rm, { school: eff.school, ability: abilityId, noCrit: true });
       break;
@@ -702,6 +706,19 @@ function tryReaction(b, src, tgt, id) {
     if (next) { b.chaining = true; src.castMult = (prev || 1) * boost * 0.5; for (const e of r.effects) applyEffect(b, src, next, e, r.ability || null); src.castMult = prev; b.chaining = false; }
   }
   return true;
+}
+
+// Hunter's Mark: stays on the target until one of its ranger's own class abilities hits it — that ability deals
+// popMore more damage, gives back popResource and the mark falls off (unless keepChance rolls)
+function poppableMark(src, tgt, abilityId) {
+  if (!abilityId || ABILITIES[abilityId]?.classId !== src.classId) return null;
+  return tgt.statuses.find(s => s.id === 'marked' && s.popMore && s.src === src.uid) || null;
+}
+function popMark(b, src, tgt, mark) {
+  if (mark.popResource && src.resourceDef) src.resource = Math.min(src.resourceMax, src.resource + mark.popResource);
+  const keep = mark.keepChance && b.rng() < mark.keepChance;
+  if (!keep) tgt.statuses = tgt.statuses.filter(s => s !== mark);
+  emit(b, { type: 'proc', src: src.uid, tgt: tgt.uid, name: keep ? 'Hunter\'s Mark (stays!)' : 'Hunter\'s Mark' });
 }
 
 function consumeStacksMult(b, src, cs) {
