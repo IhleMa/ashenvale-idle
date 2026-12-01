@@ -40,7 +40,7 @@
       "description": "While Rapid Fire is active, every basic attack gives back 4 Focus.",
       "changes": {
         "set": {
-          "status": {
+          "status:rapid_fire": {
             "extra": {
               "basicResource": 4
             }

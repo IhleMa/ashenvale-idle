@@ -1233,7 +1233,7 @@ export function previewAbility(u, abilityId, { rank = null } = {}) {
         if (eff.kind === 'consume_dots') { lines.push({ kind: 'consume', perSecondLeft: Math.round(effPower(u, eff.stat || 'magPower') * (eff.power || 0.15) * rm * out(eff.school || 'magical', true)), school: eff.school || 'magical' }); break; }
         const school = eff.school || 'physical';
         const hit = effPower(u, eff.stat) * eff.power * rm * out(school);
-        const chance = eff.critIfStatus ? null : critChanceOf(u, { bonusCrit: eff.bonusCrit });
+        const chance = critChanceOf(u, { bonusCrit: eff.bonusCrit }); // the normal chance (a guaranteed crit under a condition is in the rank text)
         lines.push({ kind: 'damage', school, hit: Math.round(hit), hits: eff.hits || 1, perSpent: !!eff.perSpent, crit: chance, critHit: Math.round(hit * u.stats.critDamage), bonusCrit: eff.bonusCrit || 0, aoe: !!(eff.allEnemies || ab.area) });
         break;
       }

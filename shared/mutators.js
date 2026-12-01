@@ -30,8 +30,12 @@ export function applyMutators(ability, changeSets) {
       }
       if (ch.duration && (e.kind === 'status' || e.kind === 'shield' || e.kind === 'taunt') && e.duration) e.duration += ch.duration;
     }
-    // set: { "<effect kind>": { field: value } } → merged into the ability's effects of that kind (e.g. Reap's splash)
-    for (const [kind, fields] of Object.entries(ch.set || {})) for (const e of ab.effects) if (e.kind === kind) Object.assign(e, fields);
+    // set: { "<effect kind>": { field: value } } → merged into the ability's effects of that kind (e.g. Reap's splash);
+    // "status:<id>" only into the effects applying that status (so a status added by a mutator isn't changed too)
+    for (const [key, fields] of Object.entries(ch.set || {})) {
+      const [kind, only] = key.split(':');
+      for (const e of ab.effects) if (e.kind === kind && (!only || e.status === only)) Object.assign(e, fields);
+    }
     if (ch.effects?.length) ab.effects.push(...JSON.parse(JSON.stringify(ch.effects)));
   }
   return ab;

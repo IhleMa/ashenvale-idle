@@ -43,7 +43,7 @@
       "description": "Popping the mark also gives back 15 Focus.",
       "changes": {
         "set": {
-          "status": {
+          "status:marked": {
             "extra": {
               "popMore": 0.15,
               "popResource": 15
@@ -57,7 +57,7 @@
       "description": "Popping the mark has a 20% chance to leave it on the target.",
       "changes": {
         "set": {
-          "status": {
+          "status:marked": {
             "extra": {
               "popMore": 0.15,
               "popResource": 15,

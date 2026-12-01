@@ -322,7 +322,7 @@ export function validateContent(C) {
         if (!m.changes || typeof m.changes !== 'object' || !Object.keys(m.changes).length) err(`${mw}.changes`, 'needs at least one change');
         for (const [k, v] of Object.entries(m.changes || {})) {
           if (!MUTATOR_CHANGES.includes(k)) { err(`${mw}.changes.${k}`, `unknown change (use ${MUTATOR_CHANGES.join(', ')})`); continue; }
-          if (k === 'set') { if (!v || typeof v !== 'object' || Array.isArray(v)) err(`${mw}.changes.set`, 'must be { "<effect kind>": { field: value } }'); else for (const kind of Object.keys(v)) if (!EFFECT_KINDS.includes(kind)) err(`${mw}.changes.set.${kind}`, 'unknown effect kind'); continue; }
+          if (k === 'set') { if (!v || typeof v !== 'object' || Array.isArray(v)) err(`${mw}.changes.set`, 'must be { "<effect kind>": { field: value } }'); else for (const kind of Object.keys(v)) if (!EFFECT_KINDS.includes(kind.split(':')[0])) err(`${mw}.changes.set.${kind}`, 'unknown effect kind'); continue; }
           if (k === 'effects') { if (!Array.isArray(v)) err(`${mw}.changes.effects`, 'must be a list of effects'); else v.forEach((e, j) => checkEffect(`${mw}.changes.effects[${j}]`, e)); }
           else num(`${mw}.changes.${k}`, v);
         }

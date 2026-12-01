@@ -35,7 +35,8 @@
           "items": [
             "Hunter's Mark reworked: the mark has no duration — it stays until one of your ranger abilities hits the target. That ability deals 15% more damage and pops the mark. Rank 2: popping it gives back 15 Focus. Rank 3: a 20% chance that the mark stays on the target. (No more 10% increased damage taken.)",
             "Pack Mark (Beastmaster): instead of a longer mark, Hunter's Mark Exposes the prey for 12 seconds.",
-            "Rapid Fire rank 3 (Lock and Load): while Rapid Fire is active, every basic attack gives back 4 Focus (instead of lowering Kill Shot's cooldown)."
+            "Rapid Fire rank 3 (Lock and Load): while Rapid Fire is active, every basic attack gives back 4 Focus (instead of lowering Kill Shot's cooldown).",
+            "Fixed: with Hunter's Focus (Sharpshooter), Lock and Load's Focus refund could also stick to Deadeye and keep giving Focus after Rapid Fire ended."
           ]
         }
       ]

@@ -72,7 +72,6 @@ export function effText(eff, classId, opts = {}) {
       if (eff.consumeStacks) t += `; consumes every ${statusLink(eff.consumeStacks.status)} on every enemy for ${pct(eff.consumeStacks.perStack)} more damage per stack`;
       if (eff.onHit) t += `; every hit also ${eff.onHit.map(e => effText(e, classId, { ...opts, withStatus: false }).replace(/^applies/, 'adds')).join(', ')}`;
       if (eff.critResource) t += `; a critical hit refunds ${eff.critResource} ${resourceName(classId)}`;
-      if (eff.critIfStatus) t += `; always crits against targets with ${statusLink(eff.critIfStatus)}`;
       if (eff.followUp) t += `; against targets below ${pct(eff.followUp.below)} health it hits again for ${pct(eff.followUp.mult)}`;
       if (eff.killCooldownRefund) t += `; a kill gives back ${pct(eff.killCooldownRefund)} of the cooldown`;
       if (eff.onHitIfStatus) t += `; every hit on a target with ${statusLink(eff.onHitIfStatus.status)} also ${(eff.onHitIfStatus.effects || []).map(e => effText(e, classId, { ...opts, withStatus: false }).replace(/^applies/, 'adds')).join(', ')}`;

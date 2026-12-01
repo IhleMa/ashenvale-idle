@@ -20,7 +20,7 @@ function lineHtml(l) {
     case 'damage': {
       const each = l.hits > 1 ? ' per hit' : '';
       return `<div>⚔ <b>${fmt(l.hit)}</b> ${esc(l.school)} damage${each}${l.hits > 1 ? ` × ${l.hits} = <b>${fmt(l.hit * l.hits)}</b>` : ''}${l.perSpent ? ' per point spent' : ''}${l.aoe ? ' to every enemy' : ''}</div>`
-        + (l.crit != null ? `<div class="faint">✦ <b>${pct(l.crit)}</b> crit chance${l.bonusCrit ? ` (incl. +${pct(l.bonusCrit)} added base)` : ''} → <b>${fmt(l.critHit)}</b>${each} on a crit</div>` : '<div class="faint">✦ always crits under its condition</div>');
+        + (l.crit != null ? `<div class="faint">✦ <b>${pct(l.crit)}</b> crit chance${l.bonusCrit ? ` (incl. +${pct(l.bonusCrit)} added base)` : ''} → <b>${fmt(l.critHit)}</b>${each} on a crit</div>` : '');
     }
     case 'heal': return `<div>✚ heals <b>${fmt(l.amount)}</b>${l.allies ? ' on every ally' : ''} <span class="faint">· ${pct(l.crit)} crit → ${fmt(l.critAmount)}</span></div>`;
     case 'shield': return `<div>🛡 absorbs <b>${fmt(l.amount)}</b> for ${secs(l.duration)}</div>`;
