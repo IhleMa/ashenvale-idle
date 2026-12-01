@@ -1,5 +1,6 @@
 // Ashenvale Idle server: static files + JSON API + WebSocket game channel.
 import fs from 'node:fs';
+import zlib from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
@@ -206,6 +207,22 @@ async function handleRequest(req, res) {
       const body = await readBody(req);
       revokeToken(store, body.token);
       return json(res, 200, { ok: true });
+    }
+    // admins: every real player's game data (no bots) as one gzipped JSON download — for balancing
+    if (p === '/api/admin/export-players' && req.method === 'POST') {
+      const body = await readBody(req);
+      const acc = accountFromToken(store, body.token);
+      if (!acc || !admins.has(acc.username)) return json(res, 403, { error: 'Admins only' });
+      const players = [];
+      for (const a of Object.values(store.accounts)) {
+        if (a.bot) continue;
+        const pl = game.sessions.get(a.id)?.player || store.loadPlayer(a.id);
+        if (pl?.heroId) players.push({ username: a.username, lastSeen: pl.lastSeen || null, player: pl });
+      }
+      admins.audit(acc.username, 'export_all_players', '', `${players.length} players`);
+      const data = zlib.gzipSync(JSON.stringify({ exportedAt: Date.now(), buildId: game.buildId, count: players.length, players }));
+      res.writeHead(200, { 'Content-Type': 'application/gzip', 'Content-Disposition': `attachment; filename="ashenvale-players-${new Date().toISOString().slice(0, 10)}.json.gz"`, 'Content-Length': data.length });
+      return res.end(data);
     }
     if (p.startsWith('/api/')) return json(res, 404, { error: 'Not found' });
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }

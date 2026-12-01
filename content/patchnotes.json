@@ -13,6 +13,12 @@
             "Increased damage over time now joins the pool on every tick instead of multiplying the poison, burn or bleed separately — damage-over-time builds deal somewhat less damage.",
             "All texts say which kind a bonus is: \"15% increased damage\", \"20% reduced damage\", \"50% more damage\", \"10% less damage\" — item affixes, the skill tree, buffs and abilities alike."
           ]
+        },
+        {
+          "heading": "Admin",
+          "items": [
+            "\"⬇ Export all players\" on the admin dashboard downloads every real player's game data (no bots) as one compressed file — for balancing."
+          ]
         }
       ]
     },

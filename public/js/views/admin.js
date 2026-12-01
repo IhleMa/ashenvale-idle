@@ -1,7 +1,7 @@
 // Admin panel (only visible to admins; every action is re-checked on the server).
 import { mountAssets } from './admin-assets.js';
 import { state } from '../state.js';
-import { act } from '../net.js';
+import { act, getToken } from '../net.js';
 import { esc, fmt, run, toast, modal, duration, confirmBox, itemTooltipHtml, tipAttr } from '../ui.js';
 import { classIcon, itemIcon, materialIcon } from '../assets.js';
 import { CLASSES } from '/shared/data/classes.js';
@@ -90,6 +90,7 @@ function dashboardHtml() {
       ${[['Online now', o.online], ['Accounts', o.accounts], ['Uptime', duration(o.uptime)], ['Memory', o.memoryMb + ' MB'], ['Groups', `${o.groups} (${o.coopBattles} fighting)`], ['Auctions', `${o.auction.listings} listed · ${o.auction.sales24h} sold/24h`], ['HTTPS', tlsText(o.tls)], ['Build', o.buildId], ['Node', o.node]]
         .map(([l, v]) => `<div class="admin-card"><small>${l}</small><b>${esc(String(v))}</b></div>`).join('')}
     </div>
+    <div class="row gap"><button class="btn small" data-export-all title="Every real player's game data (no bots) as one compressed JSON file">⬇ Export all players</button><span class="muted small">for balancing — one .json.gz file</span></div>
     <div class="admin-grid">
       <section class="panel">
         <h3>Announcement</h3>
@@ -299,6 +300,18 @@ export const adminView = {
       if (t.dataset.tab && t.dataset.tab !== ui.tab && (contentEditorDirty() || curveEditorDirty()) && !(await confirmBox('Discard your unsaved content changes?', 'Discard'))) return;
       if (t.dataset.tab) { ui.tab = t.dataset.tab; root.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b === t)); reload(); return; }
       if (t.dataset.player) { openPlayer(t.dataset.player, root); return; }
+      if ('exportAll' in t.dataset) {
+        t.disabled = true; t.textContent = '⬇ Exporting…';
+        try {
+          const r = await fetch('/api/admin/export-players', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: getToken() }) });
+          if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `HTTP ${r.status}`);
+          const url = URL.createObjectURL(await r.blob());
+          const a = Object.assign(document.createElement('a'), { href: url, download: `ashenvale-players-${new Date().toISOString().slice(0, 10)}.json.gz` });
+          document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (err) { toast(`Export failed: ${err.message}`, 'error'); }
+        t.disabled = false; t.textContent = '⬇ Export all players';
+        return;
+      }
       const sg = t.closest('[data-sugg]')?.dataset.sugg;
       if ('suggRefresh' in t.dataset) { loadSuggestions(root); return; }
       if (sg && t.dataset.suggStatus) { if (await run(act('admin_suggestion_update', { id: sg, status: t.dataset.suggStatus })) !== undefined) loadSuggestions(root); return; }
