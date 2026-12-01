@@ -1,7 +1,10 @@
 {
   "name": "Enrage",
   "type": "buff",
-  "mods": { "damagePct": 0.5, "attackSpeedPct": 0.3 },
-  "description": "Greatly increased damage and speed.",
+  "mods": {
+    "damageMore": 0.5,
+    "attackSpeedPct": 0.3
+  },
+  "description": "Deals 50% more damage and attacks 30% faster.",
   "order": 220
 }

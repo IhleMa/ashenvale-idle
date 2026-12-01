@@ -19,7 +19,7 @@
   },
   "passive": {
     "doubleStrike": 0.2,
-    "damageVsBossPct": 0.1
+    "damageVsBossMore": 0.1
   },
   "description": "Your basic attacks have a 20% chance to hit twice, and you deal 10% more damage to bosses.",
   "order": 205,

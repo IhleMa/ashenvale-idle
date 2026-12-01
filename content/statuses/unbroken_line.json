@@ -4,6 +4,6 @@
   "mods": {
     "damageTakenPct": -0.15
   },
-  "description": "Takes 15% less damage.",
+  "description": "Takes 15% reduced damage.",
   "order": 925
 }

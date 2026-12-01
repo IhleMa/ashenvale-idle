@@ -14,7 +14,7 @@
     ]
   },
   "passive": {
-    "damageVsHighHpPct": 0.3
+    "damageVsHighHpMore": 0.3
   },
   "description": "You deal 30% more damage to enemies above 80% health.",
   "order": 120,

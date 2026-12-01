@@ -3,7 +3,7 @@
   "classId": "summoner",
   "unlockLevel": 22,
   "type": "buff",
-  "description": "Bind your minions' souls: heal them for 100% Magic Power, they take 25% less damage for 10 seconds and stay 10 seconds longer.",
+  "description": "Bind your minions' souls: heal them for 100% Magic Power, they take 25% reduced damage for 10 seconds and stay 10 seconds longer.",
   "cost": 30,
   "cooldown": 25,
   "target": "ally",

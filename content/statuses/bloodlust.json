@@ -5,6 +5,6 @@
     "attackSpeedPct": 0.35,
     "damagePct": 0.1
   },
-  "description": "Attacks 35% faster and deals 10% more damage.",
+  "description": "Attacks 35% faster and deals 10% increased damage.",
   "order": 280
 }

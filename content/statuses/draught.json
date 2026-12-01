@@ -5,6 +5,6 @@
     "damagePct": 0.4,
     "resourceRegenPct": 1
   },
-  "description": "40% more damage, Reagents regenerate twice as fast.",
+  "description": "40% increased damage, Reagents regenerate twice as fast.",
   "order": 960
 }

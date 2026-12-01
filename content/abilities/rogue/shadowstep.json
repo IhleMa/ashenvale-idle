@@ -4,7 +4,7 @@
   "subclass": "assassin",
   "unlockLevel": 20,
   "type": "buff",
-  "description": "Vanish into the shadows: 50% dodge and 30% more damage for 6 seconds.",
+  "description": "Vanish into the shadows: 50% dodge and 30% increased damage for 6 seconds.",
   "cost": 30,
   "cooldown": 20,
   "target": "self",

@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "id": "2026-12-01",
+      "date": "2026-12-01",
+      "title": "Increased and more damage",
+      "sections": [
+        {
+          "heading": "Combat",
+          "items": [
+            "Damage bonuses now work like in Path of Exile. Every \"increased\" (or reduced) damage bonus — gear, skill tree, ascendancy, town, gems and buffs like Battle Cry or Song of Valor — is added up in one pool and applied once. Every \"more\" (or less) bonus multiplies on its own. The wiki (Damage, defense & crits) has the formula and an example.",
+            "\"More\" damage: ability ranks and ascendancy nodes that change an ability, Spellblade charges, Meteor Blade's burn bonus, ability execute bonuses, unique effects (Kingslayer, Hollow Reaver, Titan's Cleaver — several of them now multiply with each other), bestiary mastery and boss enrages (normal, rift Raging, the Silent Choir's Crescendo and the pinnacle enrage). Player debuffs like Weakened no longer cancel out a boss enrage.",
+            "Increased damage over time now joins the pool on every tick instead of multiplying the poison, burn or bleed separately — damage-over-time builds deal somewhat less damage.",
+            "All texts say which kind a bonus is: \"15% increased damage\", \"20% reduced damage\", \"50% more damage\", \"10% less damage\" — item affixes, the skill tree, buffs and abilities alike."
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-11-29",
       "date": "2026-11-29",
       "title": "Flame Lash burns, Meteor Blade consumes the fire",

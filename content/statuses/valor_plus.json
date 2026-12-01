@@ -4,6 +4,6 @@
   "mods": {
     "damagePct": 0.1
   },
-  "description": "Deals another 10% more damage.",
+  "description": "Deals another 10% increased damage.",
   "order": 910
 }

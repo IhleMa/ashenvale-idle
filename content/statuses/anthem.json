@@ -5,6 +5,6 @@
     "damagePct": 0.1,
     "damageTakenPct": -0.1
   },
-  "description": "Deals 10% more damage and takes 10% less.",
+  "description": "Deals 10% increased damage and takes 10% reduced damage.",
   "order": 960
 }

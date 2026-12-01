@@ -4,7 +4,7 @@
   "subclass": "shieldwarden",
   "unlockLevel": 1,
   "type": "buff",
-  "description": "The whole party takes 15% less damage for 8 seconds.",
+  "description": "The whole party takes 15% reduced damage for 8 seconds.",
   "cost": 30,
   "cooldown": 30,
   "target": "ally",

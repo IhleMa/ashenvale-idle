@@ -44,7 +44,7 @@
   "rankEffects": {
     "3": {
       "name": "Stretched Moment",
-      "description": "Enemies are slowed by time while it lasts: they deal 10% less damage.",
+      "description": "Enemies are slowed by time while it lasts: they deal 10% reduced damage.",
       "changes": {
         "effects": [
           {

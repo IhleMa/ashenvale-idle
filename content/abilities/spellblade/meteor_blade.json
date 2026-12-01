@@ -4,7 +4,7 @@
   "subclass": "battlemage",
   "unlockLevel": 1,
   "type": "damage",
-  "description": "Weapon: 200% physical damage to the target. Consumes every Burn on every enemy: +25% damage per Burn stack consumed.",
+  "description": "Weapon: 200% physical damage to the target. Consumes every Burn on every enemy: 25% more damage per Burn stack consumed.",
   "cost": 35,
   "cooldown": 15,
   "target": "enemy",

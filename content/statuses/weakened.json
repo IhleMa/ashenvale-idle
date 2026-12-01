@@ -2,6 +2,6 @@
   "name": "Weakened",
   "type": "debuff",
   "mods": { "damagePct": -0.2 },
-  "description": "Deals 20% less damage.",
+  "description": "Deals 20% reduced damage.",
   "order": 60
 }

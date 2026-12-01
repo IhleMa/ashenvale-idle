@@ -3,7 +3,7 @@
   "classId": "rogue",
   "unlockLevel": 15,
   "type": "debuff",
-  "description": "The target takes 15% more damage from all sources for 10 seconds.",
+  "description": "The target takes 15% increased damage from all sources for 10 seconds.",
   "cost": 20,
   "cooldown": 15,
   "target": "enemy",

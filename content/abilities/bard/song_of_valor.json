@@ -3,7 +3,7 @@
   "classId": "bard",
   "unlockLevel": 8,
   "type": "buff",
-  "description": "Song: the party deals 15% more damage for 15 seconds. One song at a time.",
+  "description": "Song: the party deals 15% increased damage for 15 seconds. One song at a time.",
   "cost": 25,
   "cooldown": 20,
   "target": "ally",

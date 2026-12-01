@@ -4,7 +4,7 @@
   "subclass": "spiritcaller",
   "unlockLevel": 20,
   "type": "buff",
-  "description": "Spirits guard all allies: shield for 90% magic power and 35% less damage taken for 5 seconds.",
+  "description": "Spirits guard all allies: shield for 90% magic power and 35% reduced damage taken for 5 seconds.",
   "cost": 45,
   "cooldown": 25,
   "target": "ally",

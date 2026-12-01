@@ -3,7 +3,7 @@
   "classId": "warrior",
   "unlockLevel": 15,
   "type": "buff",
-  "description": "Rally the party: all allies deal 15% more damage for 10 seconds.",
+  "description": "Rally the party: all allies deal 15% increased damage for 10 seconds.",
   "cost": 30,
   "cooldown": 30,
   "target": "ally",

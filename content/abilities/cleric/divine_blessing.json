@@ -3,7 +3,7 @@
   "classId": "cleric",
   "unlockLevel": 22,
   "type": "buff",
-  "description": "Bless the party: +8% damage and +15% defense for 15 seconds.",
+  "description": "Bless the party: 8% increased damage and +15% defense for 15 seconds.",
   "cost": 35,
   "cooldown": 35,
   "target": "ally",

@@ -38,7 +38,7 @@
         "3": {
           "name": "Battle Hymn",
           "ability": "song_of_valor",
-          "description": "Song of Valor gives 25% more damage instead of 15%.",
+          "description": "Song of Valor gives 25% increased damage instead of 15%.",
           "changes": {
             "effects": [
               {
@@ -52,7 +52,7 @@
         "6": {
           "name": "Soaring Note",
           "ability": "high_note",
-          "description": "High Note gives 15% more damage instead of 10%.",
+          "description": "High Note gives 15% increased damage instead of 10%.",
           "changes": {
             "effects": [
               {

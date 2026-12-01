@@ -4,7 +4,7 @@
   "subclass": "avenger",
   "unlockLevel": 1,
   "type": "buff",
-  "description": "Deals 40% more damage for 8 seconds.",
+  "description": "Deals 40% increased damage for 8 seconds.",
   "cost": 20,
   "cooldown": 20,
   "target": "self",

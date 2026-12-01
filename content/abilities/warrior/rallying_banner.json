@@ -4,7 +4,7 @@
   "subclass": "warlord",
   "unlockLevel": 5,
   "type": "buff",
-  "description": "Plant a banner: all allies deal 15% more damage and gain 10% defense for 12 seconds.",
+  "description": "Plant a banner: all allies deal 15% increased damage and gain 10% defense for 12 seconds.",
   "cost": 35,
   "cooldown": 25,
   "target": "ally",

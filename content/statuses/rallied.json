@@ -5,6 +5,6 @@
     "damagePct": 0.15,
     "defensePct": 0.1
   },
-  "description": "Deals 15% more damage and has 10% more defense.",
+  "description": "Deals 15% increased damage and has 10% more defense.",
   "order": 290
 }

@@ -4,7 +4,7 @@
   "subclass": "runeknight",
   "unlockLevel": 1,
   "type": "buff",
-  "description": "The party takes 10% less damage for 10 seconds.",
+  "description": "The party takes 10% reduced damage for 10 seconds.",
   "cost": 30,
   "cooldown": 25,
   "target": "ally",

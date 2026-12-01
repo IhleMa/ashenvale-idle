@@ -2,6 +2,6 @@
   "name": "Soul Link",
   "type": "buff",
   "mods": { "damageTakenPct": -0.25 },
-  "description": "Takes 25% less damage.",
+  "description": "Takes 25% reduced damage.",
   "order": 270
 }

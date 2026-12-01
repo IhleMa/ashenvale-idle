@@ -3,7 +3,7 @@
   "classId": "summoner",
   "unlockLevel": 10,
   "type": "buff",
-  "description": "Empower all your minions for 8 seconds: +40% damage and +30% attack speed.",
+  "description": "Empower all your minions for 8 seconds: 40% increased damage and +30% attack speed.",
   "cost": 25,
   "cooldown": 20,
   "target": "ally",

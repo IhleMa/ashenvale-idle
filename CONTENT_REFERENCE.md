@@ -36,6 +36,7 @@ Roles (config.json → roles): `tank`, `healer`, `damage`, `support`
 | [`rejuvenation`](content/abilities/druid/rejuvenation.json) | Rejuvenation | druid | heal | 2 | ally |
 | [`shield_slam`](content/abilities/sentinel/shield_slam.json) | Shield Slam | sentinel | damage | 6 | enemy |
 | [`temporal_bolt`](content/abilities/chronomancer/temporal_bolt.json) | Temporal Bolt | chronomancer | damage | 2 | enemy |
+| [`time_lock`](content/abilities/chronomancer/time_lock.json) | Time Lock | chronomancer | control | 14 | enemy |
 | [`blight`](content/abilities/warlock/blight.json) | Blight | warlock | debuff | 8 | enemy |
 | [`bulwark`](content/abilities/sentinel/bulwark.json) | Bulwark | sentinel | buff | 15 | self |
 | [`frost_flask`](content/abilities/alchemist/frost_flask.json) | Frost Flask | alchemist | damage | 4 | enemy |
@@ -45,6 +46,7 @@ Roles (config.json → roles): `tank`, `healer`, `damage`, `support`
 | [`summon_imp`](content/abilities/summoner/summon_imp.json) | Summon Imps | summoner | summon | 10 | self |
 | [`taunt`](content/abilities/warrior/taunt.json) | Taunt | warrior | control | 10 | self |
 | [`tree_form`](content/abilities/druid/tree_form.json) | Tree Form | druid | buff | 6 | self |
+| [`counterspell`](content/abilities/spellblade/counterspell.json) | Counterspell | spellblade | control | 12 | enemy |
 | [`agony`](content/abilities/warlock/agony.json) | Agony | warlock | debuff | 4 | enemy |
 | [`bear_form`](content/abilities/druid/bear_form.json) | Bear Form | druid | buff | 6 | self |
 | [`bone_golem`](content/abilities/summoner/bone_golem.json) | Bone Golem | summoner | summon | 40 | self |
@@ -72,6 +74,7 @@ Roles (config.json → roles): `tank`, `healer`, `damage`, `support`
 | [`spell_ward`](content/abilities/spellblade/spell_ward.json) | Spell Ward | spellblade | shield | 15 | self |
 | [`volatile_mixture`](content/abilities/alchemist/volatile_mixture.json) | Volatile Mixture | alchemist | buff | 15 | self |
 | [`wild_growth`](content/abilities/druid/wild_growth.json) | Wild Growth | druid | heal | 12 | ally |
+| [`pummel`](content/abilities/warrior/pummel.json) | Pummel | warrior | control | 12 | enemy |
 | [`battle_cry`](content/abilities/warrior/battle_cry.json) | Battle Cry | warrior | buff | 30 | ally |
 | [`blink_strike`](content/abilities/spellblade/blink_strike.json) | Blink Strike | spellblade | damage | 10 | enemy |
 | [`catalyst`](content/abilities/alchemist/catalyst.json) | Catalyst | alchemist | debuff | 12 | enemy |
@@ -135,6 +138,7 @@ Roles (config.json → roles): `tank`, `healer`, `damage`, `support`
 | [`meteor`](content/abilities/mage/meteor.json) | Meteor | mage | damage | 30 | enemy |
 | [`pounce`](content/abilities/druid/pounce.json) | Pounce | druid | damage | 12 | enemy |
 | [`backstab`](content/abilities/rogue/backstab.json) | Backstab | rogue | damage | 3 | enemy |
+| [`kick`](content/abilities/rogue/kick.json) | Kick | rogue | control | 12 | enemy |
 | [`poison_blade`](content/abilities/rogue/poison_blade.json) | Poison Blade | rogue | debuff | 4 | enemy |
 | [`evasion`](content/abilities/rogue/evasion.json) | Evasion | rogue | buff | 25 | self |
 | [`execute`](content/abilities/rogue/execute.json) | Execute | rogue | damage | 6 | enemy |
@@ -181,6 +185,12 @@ Roles (config.json → roles): `tank`, `healer`, `damage`, `support`
 | [`b_blizzard`](content/abilities/enemy/b_blizzard.json) | Blizzard | enemy | damage | 16 | enemy |
 | [`b_void_rift`](content/abilities/enemy/b_void_rift.json) | Void Rift | enemy | damage | 14 | enemy |
 | [`b_annihilate`](content/abilities/enemy/b_annihilate.json) | Annihilate | enemy | damage | 20 | enemy |
+| [`b_sundering_blow`](content/abilities/enemy/b_sundering_blow.json) | Sundering Blow | enemy | damage | 3.5 | enemy |
+| [`b_plague_wave`](content/abilities/enemy/b_plague_wave.json) | Plague Wave | enemy | damage | 8 | enemy |
+| [`b_stone_fist`](content/abilities/enemy/b_stone_fist.json) | Stone Fist | enemy | damage | 6 | enemy |
+| [`b_storm_lash`](content/abilities/enemy/b_storm_lash.json) | Storm Lash | enemy | damage | 7 | enemy |
+| [`b_raise_hollow`](content/abilities/enemy/b_raise_hollow.json) | Raise the Hollow | enemy | utility | 16 | self |
+| [`b_dirge`](content/abilities/enemy/b_dirge.json) | Dirge | enemy | damage | 9 | enemy |
 | [`iron_bulwark`](content/abilities/warrior/iron_bulwark.json) | Iron Bulwark | warrior | buff | 20 | self |
 | [`seismic_slam`](content/abilities/warrior/seismic_slam.json) | Seismic Slam | warrior | damage | 14 | enemy |
 | [`rampage`](content/abilities/warrior/rampage.json) | Rampage | warrior | damage | 7 | enemy |
@@ -198,7 +208,7 @@ Roles (config.json → roles): `tank`, `healer`, `damage`, `support`
 | [`smoke_bomb`](content/abilities/rogue/smoke_bomb.json) | Smoke Bomb | rogue | control | 20 | enemy |
 | [`fan_of_knives`](content/abilities/rogue/fan_of_knives.json) | Fan of Knives | rogue | damage | 9 | enemy |
 | [`plague_strike`](content/abilities/rogue/plague_strike.json) | Plague Strike | rogue | damage | 6 | enemy |
-| [`toxic_cloud`](content/abilities/rogue/toxic_cloud.json) | Toxic Cloud | rogue | debuff | 16 | enemy |
+| [`toxic_cloud`](content/abilities/rogue/toxic_cloud.json) | Toxic Cloud | rogue | utility | 40 | enemy |
 | [`holy_strike`](content/abilities/cleric/holy_strike.json) | Holy Strike | cleric | damage | 6 | enemy |
 | [`consecration`](content/abilities/cleric/consecration.json) | Consecration | cleric | damage | 14 | enemy |
 | [`prophecy`](content/abilities/cleric/prophecy.json) | Prophecy | cleric | heal | 14 | ally |
@@ -268,6 +278,7 @@ Conditions (`conditions[].type`):
 | `loose_count` | Number of enemies attacking someone else |
 | `aggro_count` | Number of enemies attacking me |
 | `last_note` | My last note was (Bard) |
+| `enemy_casting` | An enemy is casting (can be interrupted) |
 | `own_minions` | Number of my minions |
 
 Target conditions (`targetConditions[].type`):
@@ -287,6 +298,7 @@ Target conditions (`targetConditions[].type`):
 | `target_is_type` | Target is enemy type |
 | `target_own_debuffs` | Number of my different debuffs on the target |
 | `target_own_debuff_stacks` | Number of my debuff stacks on the target (every stack counts) |
+| `target_casting` | Target is casting (can be interrupted) |
 | `target_is_minion` | Target is a minion |
 
 Target selectors (`target.selector`):
@@ -312,6 +324,7 @@ Target selectors (`target.selector`):
 | `enemy_lowest_hp` | Enemy with lowest health |
 | `enemy_highest_hp` | Enemy with highest health |
 | `enemy_highest_threat` | Enemy with highest threat |
+| `enemy_most_poison` | Enemy with the most poison stacks |
 | `enemy_random` | Random enemy |
 | `enemy_type` | Specific enemy type |
 | `all_enemies` | All enemies |
@@ -320,41 +333,45 @@ Target selectors (`target.selector`):
 
 | id | name | type | description |
 | --- | --- | --- | --- |
-| [`poison`](content/statuses/poison.json) | Poison | debuff | Takes physical damage every second. Every application is its own stack with its own timer — no limit. |
+| [`poison`](content/statuses/poison.json) | Poison | debuff | Takes magic damage every second (scales with Magic Power). Every application is its own stack with its own timer — no limit. |
 | [`bleed`](content/statuses/bleed.json) | Bleed | debuff | Bleeding for damage every second. Every application is its own stack with its own timer — no limit. |
 | [`burn`](content/statuses/burn.json) | Burn | debuff | Burning for magical damage every second. |
 | [`frostbite`](content/statuses/frostbite.json) | Frostbite | debuff | Attack speed reduced by 25%. |
 | [`stun`](content/statuses/stun.json) | Stun | debuff | Cannot act. |
-| [`weakened`](content/statuses/weakened.json) | Weakened | debuff | Deals 20% less damage. |
-| [`exposed`](content/statuses/exposed.json) | Exposed | debuff | Takes 15% more damage. |
+| [`weakened`](content/statuses/weakened.json) | Weakened | debuff | Deals 20% reduced damage. |
+| [`exposed`](content/statuses/exposed.json) | Exposed | debuff | Takes 15% increased damage. |
 | [`assassins_mark`](content/statuses/assassins_mark.json) | Assassin's Mark | debuff | Records the damage its caster deals. When it runs out, 150% of the recorded damage is dealt again. |
 | [`opportunist`](content/statuses/opportunist.json) | Opportunist | buff | Every direct hit on an exposed enemy restores resource. |
-| [`marked`](content/statuses/marked.json) | Hunter's Mark | debuff | Takes 10% more damage. |
+| [`marked`](content/statuses/marked.json) | Hunter's Mark | debuff | Takes 10% increased damage. |
 | [`sundered`](content/statuses/sundered.json) | Sundered | debuff | Defense reduced by 30%. |
 | [`necrotic`](content/statuses/necrotic.json) | Necrotic Wound | debuff | Healing received reduced by 8% per stack. |
 | [`curse`](content/statuses/curse.json) | Curse | debuff | Shadow damage over time, healing received halved. |
-| [`shield_wall`](content/statuses/shield_wall.json) | Shield Wall | buff | Takes 45% less damage. |
+| [`shield_wall`](content/statuses/shield_wall.json) | Shield Wall | buff | Takes 45% reduced damage. |
 | [`taunting`](content/statuses/taunting.json) | Taunting | buff | Enemies are forced to attack this unit. |
 | [`fortified`](content/statuses/fortified.json) | Fortified | buff | Defense increased by 35%. |
-| [`battle_cry`](content/statuses/battle_cry.json) | Battle Cry | buff | Deals 15% more damage. |
+| [`battle_cry`](content/statuses/battle_cry.json) | Battle Cry | buff | Deals 15% increased damage. |
 | [`renew`](content/statuses/renew.json) | Renew | buff | Restores health every second. |
 | [`barrier`](content/statuses/barrier.json) | Barrier | buff | Absorbs incoming damage. |
-| [`blessing`](content/statuses/blessing.json) | Blessing | buff | +8% damage, +15% defense. |
+| [`blessing`](content/statuses/blessing.json) | Blessing | buff | 8% increased damage, +15% defense. |
 | [`evasion`](content/statuses/evasion.json) | Evasion | buff | 50% chance to dodge attacks. |
 | [`rapid_fire`](content/statuses/rapid_fire.json) | Rapid Fire | buff | Attack speed +40%. |
-| [`arcane_power`](content/statuses/arcane_power.json) | Arcane Power | buff | Deals 25% more damage. |
-| [`enrage`](content/statuses/enrage.json) | Enrage | buff | Greatly increased damage and speed. |
-| [`stone_skin`](content/statuses/stone_skin.json) | Stone Skin | buff | Takes 70% less damage. |
-| [`bolstered`](content/statuses/bolstered.json) | Bolstered | buff | Empowered by a fallen ally: +8% damage per stack. |
+| [`arcane_power`](content/statuses/arcane_power.json) | Arcane Power | buff | Deals 25% increased damage. |
+| [`enrage`](content/statuses/enrage.json) | Enrage | buff | Deals 50% more damage and attacks 30% faster. |
+| [`stone_skin`](content/statuses/stone_skin.json) | Stone Skin | buff | Takes 70% reduced damage. |
+| [`bolstered`](content/statuses/bolstered.json) | Bolstered | buff | Empowered by a fallen ally: 8% increased damage per stack. |
 | [`regeneration`](content/statuses/regeneration.json) | Regeneration | buff | Regenerating health. |
-| [`empowered`](content/statuses/empowered.json) | Empowered | buff | Deals 40% more damage and attacks 30% faster. |
-| [`soul_link`](content/statuses/soul_link.json) | Soul Link | buff | Takes 25% less damage. |
-| [`bloodlust`](content/statuses/bloodlust.json) | Bloodlust | buff | Attacks 35% faster and deals 10% more damage. |
-| [`rallied`](content/statuses/rallied.json) | Rallied | buff | Deals 15% more damage and has 10% more defense. |
-| [`unbreakable`](content/statuses/unbreakable.json) | Unbreakable | buff | Takes 35% less damage. |
+| [`empowered`](content/statuses/empowered.json) | Empowered | buff | Deals 40% increased damage and attacks 30% faster. |
+| [`soul_link`](content/statuses/soul_link.json) | Soul Link | buff | Takes 25% reduced damage. |
+| [`bloodlust`](content/statuses/bloodlust.json) | Bloodlust | buff | Attacks 35% faster and deals 10% increased damage. |
+| [`rallied`](content/statuses/rallied.json) | Rallied | buff | Deals 15% increased damage and has 10% more defense. |
+| [`sunder`](content/statuses/sunder.json) | Sunder | debuff | The Iron Tyrant's armour-breaking blows: -8% defense per stack. At 5 stacks the next blow executes. Falls off when another ally taunts the Tyrant. |
+| [`unbreakable`](content/statuses/unbreakable.json) | Unbreakable | buff | Takes 35% reduced damage. |
+| [`plague`](content/statuses/plague.json) | Mother's Plague | debuff | Magic damage every second per stack and -3% healing received per stack. Never wears off — only a cleanse removes it. |
+| [`crescendo`](content/statuses/crescendo.json) | Crescendo | buff | A Requiem was sung to the end: 25% more damage per stack. |
+| [`pinnacle_enrage`](content/statuses/pinnacle_enrage.json) | Wrath of the Pinnacle | buff | The enrage timer ran out: 300% more damage and 100% faster attacks. |
 | [`hastened`](content/statuses/hastened.json) | Hastened | buff | Attacks and casts 25% faster. |
-| [`deadeye`](content/statuses/deadeye.json) | Deadeye | buff | Deals 30% more damage. |
-| [`judged`](content/statuses/judged.json) | Judged | debuff | Takes 20% more damage and deals 10% less. |
+| [`deadeye`](content/statuses/deadeye.json) | Deadeye | buff | Deals 30% increased damage. |
+| [`judged`](content/statuses/judged.json) | Judged | debuff | Takes 20% increased damage and deals 10% reduced damage. |
 | [`chilled`](content/statuses/chilled.json) | Chilled | debuff | Attacks 35% slower. |
 | [`nature_blessing`](content/statuses/nature_blessing.json) | Nature's Blessing | buff | Heals every second. |
 | [`corruption`](content/statuses/corruption.json) | Corruption | debuff | Takes shadow damage every second. Every application is its own stack with its own timer. |
@@ -364,62 +381,62 @@ Target selectors (`target.selector`):
 | [`shadow_pact`](content/statuses/shadow_pact.json) | Dark Pact | buff | This Warlock's damage over time ticks twice as fast. |
 | [`plague_swarm`](content/statuses/plague_swarm.json) | Plague Swarm | debuff | Takes damage every second; when the carrier dies, the swarm jumps to another enemy. |
 | [`deaths_door`](content/statuses/deaths_door.json) | Death's Door | debuff | Marked: the next Reap deals double damage, and kills a non-boss below 25% health. |
-| [`bulwark`](content/statuses/bulwark.json) | Bulwark | buff | Takes 30% less damage. |
+| [`bulwark`](content/statuses/bulwark.json) | Bulwark | buff | Takes 30% reduced damage. |
 | [`edge_charge`](content/statuses/edge_charge.json) | Edge | buff | The next spell deals 30% more damage. |
 | [`fire_mark`](content/statuses/fire_mark.json) | Fire Mark | debuff | Fire element: reacts with Frost (Shatter), Poison (Toxic Blast) or Acid (Meltdown). |
 | [`slowed_time`](content/statuses/slowed_time.json) | Slowed Time | debuff | Attacks 15% slower. |
-| [`song_of_valor`](content/statuses/song_of_valor.json) | Song of Valor | buff | Deals 15% more damage. One song per Bard. |
+| [`song_of_valor`](content/statuses/song_of_valor.json) | Song of Valor | buff | Deals 15% increased damage. One song per Bard. |
 | [`tree_form`](content/statuses/tree_form.json) | Tree Form | buff | Heals 30% more and draws less threat. |
 | [`arcana_charge`](content/statuses/arcana_charge.json) | Arcana | buff | The next weapon ability deals 30% more damage. |
-| [`bear_form`](content/statuses/bear_form.json) | Bear Form | buff | +60% defense, takes 20% less damage, draws twice the threat. |
-| [`bulwark_greater`](content/statuses/bulwark_greater.json) | Unyielding Bulwark | buff | Takes another 15% less damage. |
+| [`bear_form`](content/statuses/bear_form.json) | Bear Form | buff | +60% defense, takes 20% reduced damage, draws twice the threat. |
+| [`bulwark_greater`](content/statuses/bulwark_greater.json) | Unyielding Bulwark | buff | Takes another 15% reduced damage. |
 | [`napalm_mark`](content/statuses/napalm_mark.json) | Napalm | debuff | Burning fire element: reacts like a Fire Mark. |
 | [`time_dilation`](content/statuses/time_dilation.json) | Time Dilation | buff | Attacks 20% faster and cooldowns run twice as fast. |
-| [`valor_plus`](content/statuses/valor_plus.json) | Battle Hymn | buff | Deals another 10% more damage. |
+| [`valor_plus`](content/statuses/valor_plus.json) | Battle Hymn | buff | Deals another 10% increased damage. |
 | [`arcane_infusion`](content/statuses/arcane_infusion.json) | Spellstrike | buff | Every weapon ability also deals a magic hit for 40% of its damage, and every spell a physical hit for 40%. |
 | [`cat_form`](content/statuses/cat_form.json) | Cat Form | buff | Attacks 25% faster with +10% critical chance. |
-| [`dilated`](content/statuses/dilated.json) | Dilated | debuff | Slowed by time: deals 10% less damage. |
+| [`dilated`](content/statuses/dilated.json) | Dilated | debuff | Slowed by time: deals 10% reduced damage. |
 | [`frost_mark`](content/statuses/frost_mark.json) | Frost Mark | debuff | Frost element, attacks 20% slower: reacts with Fire (Shatter), Acid (Brittle) or Poison (Numbing Venom). |
 | [`song_of_respite`](content/statuses/song_of_respite.json) | Song of Respite | buff | Restores health every second. One song per Bard. |
 | [`stasis`](content/statuses/stasis.json) | Stasis | debuff | Frozen in time: cannot act and takes no damage. Half as long on bosses. |
 | [`thorns_aura`](content/statuses/thorns_aura.json) | Thorns Aura | buff | Attackers take 30% of their hit back. |
 | [`acid_mark`](content/statuses/acid_mark.json) | Acid Mark | debuff | Acid element: reacts with Fire (Meltdown), Frost (Brittle) or Poison (Corrode). |
 | [`borrowed_time`](content/statuses/borrowed_time.json) | Borrowed Time | buff | Cannot drop below 1 health. |
-| [`discord`](content/statuses/discord.json) | Discord | debuff | Deals 15% less damage. |
-| [`mana_edge`](content/statuses/mana_edge.json) | Mana Edge | buff | Deals 15% more damage. |
+| [`discord`](content/statuses/discord.json) | Discord | debuff | Deals 15% reduced damage. |
+| [`mana_edge`](content/statuses/mana_edge.json) | Mana Edge | buff | Deals 15% increased damage. |
 | [`rejuvenation`](content/statuses/rejuvenation.json) | Rejuvenation | buff | Restores health every second. |
 | [`thorns_aura_greater`](content/statuses/thorns_aura_greater.json) | Barbed Aura | buff | Attackers take another 30% of their hit back. |
 | [`fractured`](content/statuses/fractured.json) | Fractured | debuff | The hit repeats itself. |
-| [`high_note`](content/statuses/high_note.json) | High Note | buff | Deals 10% more damage. |
+| [`high_note`](content/statuses/high_note.json) | High Note | buff | Deals 10% increased damage. |
 | [`poison_mark`](content/statuses/poison_mark.json) | Poison Mark | debuff | Poison element, deals damage every second: reacts with Fire (Toxic Blast), Frost (Numbing Venom) or Acid (Corrode). |
 | [`riposte`](content/statuses/riposte.json) | Riposte | buff | Attackers take 50% of their hit back. |
-| [`unbroken_line`](content/statuses/unbroken_line.json) | Unbroken Line | buff | Takes 15% less damage. |
+| [`unbroken_line`](content/statuses/unbroken_line.json) | Unbroken Line | buff | Takes 15% reduced damage. |
 | [`wild_growth`](content/statuses/wild_growth.json) | Wild Growth | buff | Restores health every second. |
 | [`clarity`](content/statuses/clarity.json) | Moment of Clarity | buff | The next ability costs nothing. |
-| [`high_note_plus`](content/statuses/high_note_plus.json) | Soaring Note | buff | Deals another 5% more damage. |
+| [`high_note_plus`](content/statuses/high_note_plus.json) | Soaring Note | buff | Deals another 5% increased damage. |
 | [`meltdown`](content/statuses/meltdown.json) | Meltdown | debuff | 40% less defense. |
 | [`rake_bleed`](content/statuses/rake_bleed.json) | Rake | debuff | Bleeds every second. |
-| [`rune_of_warding`](content/statuses/rune_of_warding.json) | Rune of Warding | buff | Takes 10% less damage. |
-| [`wrath`](content/statuses/wrath.json) | Wrath | buff | Deals 40% more damage. |
-| [`brittle`](content/statuses/brittle.json) | Brittle | debuff | Takes 25% more damage. |
+| [`rune_of_warding`](content/statuses/rune_of_warding.json) | Rune of Warding | buff | Takes 10% reduced damage. |
+| [`wrath`](content/statuses/wrath.json) | Wrath | buff | Deals 40% increased damage. |
+| [`brittle`](content/statuses/brittle.json) | Brittle | debuff | Takes 25% increased damage. |
 | [`fortress`](content/statuses/fortress.json) | Fortress | buff | Cannot drop below 1 health. |
 | [`hastened_more`](content/statuses/hastened_more.json) | Greater Haste | buff | Attacks and casts another 15% faster. |
 | [`lifebloom`](content/statuses/lifebloom.json) | Lifebloom | buff | Restores health every second. |
-| [`triumph`](content/statuses/triumph.json) | Triumph | buff | Deals 30% more damage. |
+| [`triumph`](content/statuses/triumph.json) | Triumph | buff | Deals 30% increased damage. |
 | [`hymn`](content/statuses/hymn.json) | Hymn | buff | Restores health every second. |
-| [`numbed`](content/statuses/numbed.json) | Numbing Venom | debuff | Deals 30% less damage. |
+| [`numbed`](content/statuses/numbed.json) | Numbing Venom | debuff | Deals 30% reduced damage. |
 | [`stone_heart`](content/statuses/stone_heart.json) | Stone Heart | buff | Restores health every second. |
 | [`tranquility`](content/statuses/tranquility.json) | Tranquility | buff | Restores a lot of health every second. |
 | [`corrode`](content/statuses/corrode.json) | Corrode | debuff | Dissolves the target every second. |
-| [`dirge`](content/statuses/dirge.json) | Dirge | debuff | Deals 20% less damage and attacks 20% slower. |
+| [`dirge`](content/statuses/dirge.json) | Dirge | debuff | Deals 20% reduced damage and attacks 20% slower. |
 | [`frenzied_regen`](content/statuses/frenzied_regen.json) | Frenzied Regeneration | buff | Restores health every second. |
 | [`tempo`](content/statuses/tempo.json) | Tempo | buff | Attacks 20% faster, cooldowns run 30% faster. |
-| [`thick_hide`](content/statuses/thick_hide.json) | Thick Hide | buff | Takes 20% less damage. |
+| [`thick_hide`](content/statuses/thick_hide.json) | Thick Hide | buff | Takes 20% reduced damage. |
 | [`volatile`](content/statuses/volatile.json) | Volatile Mixture | buff | The next element flask lands on every enemy. |
 | [`catalyst`](content/statuses/catalyst.json) | Catalyst | debuff | The next reaction on this target is 50% stronger. |
 | [`war_chant`](content/statuses/war_chant.json) | War Chant | buff | +10% critical chance. |
-| [`anthem`](content/statuses/anthem.json) | Anthem of Ages | buff | Deals 10% more damage and takes 10% less. |
-| [`draught`](content/statuses/draught.json) | Philosopher's Draught | buff | 40% more damage, Reagents regenerate twice as fast. |
+| [`anthem`](content/statuses/anthem.json) | Anthem of Ages | buff | Deals 10% increased damage and takes 10% reduced damage. |
+| [`draught`](content/statuses/draught.json) | Philosopher's Draught | buff | 40% increased damage, Reagents regenerate twice as fast. |
 | [`chain_reaction`](content/statuses/chain_reaction.json) | Chain Reaction | buff | Reactions happen again on another enemy at half strength. |
 | [`lullaby`](content/statuses/lullaby.json) | Lullaby | debuff | Attacks 30% slower. |
 | [`regrowth`](content/statuses/regrowth.json) | Regrowth | buff | Restores health every second. |
@@ -429,7 +446,7 @@ Target selectors (`target.selector`):
 
 Item / affix / gem stats: `physPower`, `magPower`, `healPower`, `hp`, `defense`, `hpPct`, `defensePct`, `damagePct`, `physDamagePct`, `magDamagePct`, `healingPct`, `shieldPct`, `dotDamagePct`, `minionDamagePct`, `lifeSteal`, `thornsPct`, `str`, `int`, `dex`, `vit`, `strPct`, `intPct`, `dexPct`, `vitPct`, `allPct`, `critChance`, `critDamage`, `attackSpeed`, `dodge`, `blockChance`, `damageReduction`, `hpRegen`, `healingReceivedPct`, `cooldownPct`, `resourceRegenPct`, `buffDurationPct`, `threatPct`, `damageVsBossPct`, `executeDamagePct`, `dotDurationPct`, `minionHpPct`
 
-Skill tree & set bonus stats: `str`, `int`, `dex`, `vit`, `strPct`, `intPct`, `dexPct`, `vitPct`, `allPct`, `physPowerPct`, `magPowerPct`, `healPowerPct`, `defensePct`, `hpPct`, `critChance`, `critDamage`, `attackSpeed`, `damagePct`, `healingPct`, `damageTakenPct`, `minionDamagePct`, `minionHpPct`, `minionDurationPct`, `minionMax`, `dotDamagePct`, `dotDurationPct`, `poisonSpread`, `rank` ({ abilityId: +ranks })
+Skill tree & set bonus stats: `str`, `int`, `dex`, `vit`, `strPct`, `intPct`, `dexPct`, `vitPct`, `allPct`, `physPowerPct`, `magPowerPct`, `healPowerPct`, `defensePct`, `hpPct`, `critChance`, `critDamage`, `attackSpeed`, `damagePct`, `healingPct`, `damageTakenPct`, `minionDamagePct`, `minionHpPct`, `minionDurationPct`, `minionMax`, `dotDamagePct`, `dotDurationPct`, `poisonSpeedPct`, `poisonSpeedAt`, `rank` ({ abilityId: +ranks })
 
 ## Item slots and bases
 
@@ -556,6 +573,15 @@ Building effect template values: `{level}`, `{concurrentBuilds}`, `{innRoster}`,
 | [`crypt_lord`](content/enemies/crypt_lord.json) | Malgrath, Lord of the Crypt (boss) | undead, boss | b_war_stomp, b_crushing_blow, e_curse, e_dark_mend |
 | [`dreadmaw`](content/enemies/dreadmaw.json) | Dreadmaw the Ravager (boss) | beast, elite, boss | e_bite, e_cleave, b_crushing_blow, e_frenzy |
 | [`ashen_colossus`](content/enemies/ashen_colossus.json) | The Ashen Colossus (boss) | giant, boss, world_boss | b_war_stomp, b_inferno, b_crushing_blow, b_annihilate |
+| [`warden_of_stone`](content/enemies/warden_of_stone.json) | Warden of Stone (boss) | construct, boss, pinnacle | b_stone_fist, b_war_stomp |
+| [`warden_of_storm`](content/enemies/warden_of_storm.json) | Warden of Storm (boss) | elemental, boss, pinnacle | b_storm_lash, e_chill |
+| [`mother_of_plagues`](content/enemies/mother_of_plagues.json) | Mother of Plagues (boss) | beast, boss, pinnacle | b_plague_wave, e_venom, b_void_rift |
+| [`iron_tyrant`](content/enemies/iron_tyrant.json) | The Iron Tyrant (boss) | giant, boss, pinnacle | b_sundering_blow, b_war_stomp |
+| [`choir_soprano`](content/enemies/choir_soprano.json) | Soprano of the Silent Choir (boss) | undead, boss, pinnacle, choir | b_dirge, e_curse |
+| [`choir_alto`](content/enemies/choir_alto.json) | Alto of the Silent Choir (boss) | undead, boss, pinnacle, choir | b_dirge, e_curse |
+| [`choir_bass`](content/enemies/choir_bass.json) | Bass of the Silent Choir (boss) | undead, boss, pinnacle, choir | b_dirge, e_curse |
+| [`hollow_king`](content/enemies/hollow_king.json) | The Hollow King (boss) | undead, boss, pinnacle | b_raise_hollow, b_crushing_blow |
+| [`hollow_knight`](content/enemies/hollow_knight.json) | Hollow Knight | undead, hollow | e_cleave |
 
 ## Zones and co-op encounters
 
@@ -605,6 +631,12 @@ Building effect template values: `{level}`, `{concurrentBuilds}`, `{innRoster}`,
 | [`heart_of_the_void`](content/legendaries/uniques/heart_of_the_void.json) | Heart of the Void | ring |
 | [`titans_cleaver`](content/legendaries/uniques/titans_cleaver.json) | Titan's Cleaver | sword |
 | [`twinfang`](content/legendaries/uniques/twinfang.json) | Twinfang | parrying_dagger |
+| [`wardenstone_aegis`](content/legendaries/uniques/wardenstone_aegis.json) | Wardenstone Aegis | shield |
+| [`stormcall_codex`](content/legendaries/uniques/stormcall_codex.json) | Stormcall Codex | tome |
+| [`mothers_embrace`](content/legendaries/uniques/mothers_embrace.json) | Mother's Embrace | robe |
+| [`tyrants_crown`](content/legendaries/uniques/tyrants_crown.json) | Tyrant's Crown | plate_helm |
+| [`hush`](content/legendaries/uniques/hush.json) | Hush | amulet |
+| [`hollow_reaver`](content/legendaries/uniques/hollow_reaver.json) | Hollow Reaver | axe |
 
 | set id | name | pieces |
 | --- | --- | --- |
@@ -614,7 +646,7 @@ Building effect template values: `{level}`, `{concurrentBuilds}`, `{innRoster}`,
 | [`lightbringer`](content/legendaries/sets/lightbringer.json) | Vestments of the Lightbringer | cloth_hat, robe, tome, cloth_boots |
 | [`wildwood`](content/legendaries/sets/wildwood.json) | Wildwood Trappings | bow, quiver, leather_chest, leather_boots |
 
-Proc triggers: `hit`, `crit`, `struck`, `heal`, `kill`, `cast`, `lowHp` · targets: `self`, `target`, `source`, `randomEnemy`, `lowestAlly`, `allAllies` · passives: `damageVsBossPct`, `damageVsHighHpPct`, `costPct`
+Proc triggers: `hit`, `crit`, `struck`, `heal`, `kill`, `cast`, `lowHp` · targets: `self`, `target`, `source`, `randomEnemy`, `lowestAlly`, `allAllies` · passives: `damageVsBossMore`, `damageVsHighHpMore` ("more" damage), `costPct`, `doubleStrike`
 
 ## Rift affixes
 

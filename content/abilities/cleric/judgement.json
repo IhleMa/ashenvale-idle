@@ -4,7 +4,7 @@
   "subclass": "inquisitor",
   "unlockLevel": 5,
   "type": "damage",
-  "description": "260% magic damage; the target is Judged for 8 seconds (takes 20% more, deals 10% less damage).",
+  "description": "260% magic damage; the target is Judged for 8 seconds (takes 20% increased, deals 10% reduced damage).",
   "cost": 35,
   "cooldown": 10,
   "target": "enemy",

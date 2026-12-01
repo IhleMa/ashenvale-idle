@@ -3,7 +3,7 @@
   "classId": "ranger",
   "unlockLevel": 6,
   "type": "debuff",
-  "description": "Mark a target: it takes 10% more damage for 15 seconds.",
+  "description": "Mark a target: it takes 10% increased damage for 15 seconds.",
   "cost": 10,
   "cooldown": 8,
   "target": "enemy",

@@ -5,6 +5,6 @@
   "mods": {
     "damagePct": 0.15
   },
-  "description": "Deals 15% more damage. One song per Bard.",
+  "description": "Deals 15% increased damage. One song per Bard.",
   "order": 905
 }

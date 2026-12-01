@@ -4,7 +4,7 @@
   "subclass": "battlemage",
   "unlockLevel": 1,
   "type": "buff",
-  "description": "Deals 15% more damage for 10 seconds.",
+  "description": "Deals 15% increased damage for 10 seconds.",
   "cost": 20,
   "cooldown": 20,
   "target": "self",

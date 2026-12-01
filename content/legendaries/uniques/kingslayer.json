@@ -18,7 +18,7 @@
     ]
   },
   "passive": {
-    "damageVsBossPct": 0.15
+    "damageVsBossMore": 0.15
   },
   "description": "You deal 15% more damage to bosses.",
   "order": 80,

@@ -4,7 +4,7 @@
   "subclass": "juggernaut",
   "unlockLevel": 5,
   "type": "buff",
-  "description": "Become Unbreakable for 6 seconds (35% less damage taken) and taunt all enemies.",
+  "description": "Become Unbreakable for 6 seconds (35% reduced damage taken) and taunt all enemies.",
   "cost": 30,
   "cooldown": 20,
   "target": "self",

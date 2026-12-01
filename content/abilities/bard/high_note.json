@@ -3,7 +3,7 @@
   "classId": "bard",
   "unlockLevel": 4,
   "type": "buff",
-  "description": "Plays a High note: the party deals 10% more damage for 6 seconds.",
+  "description": "Plays a High note: the party deals 10% increased damage for 6 seconds.",
   "cost": 10,
   "cooldown": 3,
   "target": "ally",

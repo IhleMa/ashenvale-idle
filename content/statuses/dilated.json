@@ -4,6 +4,6 @@
   "mods": {
     "damagePct": -0.1
   },
-  "description": "Slowed by time: deals 10% less damage.",
+  "description": "Slowed by time: deals 10% reduced damage.",
   "order": 915
 }

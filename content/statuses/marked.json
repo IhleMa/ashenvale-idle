@@ -2,6 +2,6 @@
   "name": "Hunter's Mark",
   "type": "debuff",
   "mods": { "damageTakenPct": 0.1 },
-  "description": "Takes 10% more damage.",
+  "description": "Takes 10% increased damage.",
   "order": 80
 }

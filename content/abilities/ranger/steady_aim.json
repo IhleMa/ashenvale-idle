@@ -4,7 +4,7 @@
   "subclass": "sharpshooter",
   "unlockLevel": 20,
   "type": "buff",
-  "description": "Focus: deal 30% more damage for 10 seconds.",
+  "description": "Focus: deal 30% increased damage for 10 seconds.",
   "cost": 25,
   "cooldown": 24,
   "target": "self",

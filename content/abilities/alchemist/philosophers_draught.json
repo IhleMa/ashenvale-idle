@@ -3,7 +3,7 @@
   "classId": "alchemist",
   "unlockLevel": 18,
   "type": "buff",
-  "description": "40% more damage and Reagents regenerate twice as fast for 10 seconds.",
+  "description": "40% increased damage and Reagents regenerate twice as fast for 10 seconds.",
   "cost": 0,
   "cooldown": 60,
   "target": "self",

@@ -4,7 +4,7 @@
   "subclass": "skald",
   "unlockLevel": 1,
   "type": "buff",
-  "description": "The party deals 10% more damage and takes 10% less for 12 seconds. Plays alongside a song.",
+  "description": "The party deals 10% increased damage and takes 10% reduced damage for 12 seconds. Plays alongside a song.",
   "cost": 30,
   "cooldown": 30,
   "target": "ally",

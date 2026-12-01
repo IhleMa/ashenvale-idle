@@ -223,6 +223,27 @@ function emit(b, ev) { ev.t = Math.round(b.time * 10) / 10; b.events.push(ev); }
 export function drainEvents(b) { const e = b.events; b.events = []; return e; }
 
 // ---------------------------------------------------------------- stats with statuses
+// ---------------------------------------------------------------- damage: increased vs more (like Path of Exile)
+// "increased"/"reduced" (…Pct): every source is added into one pool, applied once: × (1 + sum)
+// "more"/"less" (…More): every source multiplies on its own: × (1 + a) × (1 + b) …
+function increasedDamage(src, tgt, school, { dot = false } = {}) {
+  return src.bonuses.damagePct + mod(src, 'damagePct') + mod(src, school === 'magical' ? 'magDamagePct' : 'physDamagePct')
+    + (dot ? (src.bonuses.dotDamagePct || 0) + mod(src, 'dotDamagePct') : 0)
+    + (tgt?.boss ? mod(src, 'damageVsBossPct') : 0)
+    + (tgt && hpPct(tgt) < 35 ? mod(src, 'executeDamagePct') : 0);
+}
+function moreDamage(src, tgt) {
+  let m = 1 + (src.bonuses.damageMore || 0);
+  for (const s of src.statuses) { const v = STATUSES[s.id]?.mods?.damageMore; if (v) m *= Math.max(0, 1 + v * (STATUSES[s.id].maxStacks ? s.stacks : 1)); }
+  const p = src.passives;
+  if (p && tgt) {
+    if (p.damageVsBossMore && tgt.boss) m *= 1 + p.damageVsBossMore;
+    if (p.damageVsHighHpMore && hpPct(tgt) > 80) m *= 1 + p.damageVsHighHpMore;
+  }
+  if (src.vsEnemy && tgt && tgt.defId in src.vsEnemy) m *= 1 + src.vsEnemy[tgt.defId]; // bestiary mastery
+  return m;
+}
+
 function mod(u, key) {
   let v = u.gearMods?.[key] || 0;
   for (const s of u.statuses) {
@@ -472,7 +493,7 @@ function applyEffect(b, src, tgt, eff, abilityId) {
       let dur = eff.duration;
       let v = value;
       if (STATUSES[eff.status]?.type === 'buff') dur *= 1 + (src.bonuses.buffDurationPct || 0);
-      if (STATUSES[eff.status]?.tick === 'damage') { dur *= 1 + (src.bonuses.dotDurationPct || 0); v *= 1 + (src.bonuses.dotDamagePct || 0); }
+      if (STATUSES[eff.status]?.tick === 'damage') dur *= 1 + (src.bonuses.dotDurationPct || 0); // increased DoT damage joins the pool on every tick
       if (STATUSES[eff.status]?.control && target.boss) dur *= STATUSES[eff.status].bossDurationMult ?? 1;
       if (STATUSES[eff.status]?.control && b.pvp) dur *= b.pvp.controlMult ?? 1; // Arena: shorter stuns
       // Volatile Mixture: the next element flask lands on every enemy
@@ -707,14 +728,14 @@ function consumeDots(b, src, tgt, eff, abilityId, rm) {
   if (!dots.length) return;
   tgt.statuses = tgt.statuses.filter(s => !dots.includes(s));
   emit(b, { type: 'cleanse', src: src.uid, tgt: tgt.uid, status: dots[0].id });
-  let amount = effPower(src, eff.stat || 'magPower') * (eff.power || 0.15) * seconds * rm * (1 + (src.bonuses.dotDamagePct || 0));
+  let amount = effPower(src, eff.stat || 'magPower') * (eff.power || 0.15) * seconds * rm;
   const mark = eff.mark && tgt.statuses.find(s => s.id === eff.mark);
   if (mark) {
     amount *= eff.markMult || 2;
     tgt.statuses = tgt.statuses.filter(s => s !== mark);
     if (eff.markExecute && !tgt.boss && hpPct(tgt) < eff.markExecute * 100) amount = Math.max(amount, tgt.hp * 10);
   }
-  const dealt = dealDamage(b, src, tgt, amount, { school: eff.school || 'magical', ability: abilityId, bonusCrit: eff.bonusCrit });
+  const dealt = dealDamage(b, src, tgt, amount, { school: eff.school || 'magical', ability: abilityId, bonusCrit: eff.bonusCrit, asDot: true });
   if (eff.splash) for (const e of enemiesOf(b, src)) if (e !== tgt) dealDamage(b, src, e, dealt * eff.splash, { school: eff.school || 'magical', ability: abilityId, noCrit: true });
   if (eff.refundPerStack && src.resourceDef) src.resource = Math.min(src.resourceMax, src.resource + eff.refundPerStack * dots.length);
 }
@@ -835,7 +856,7 @@ function critChanceOf(src, { bonusCrit = 0 } = {}) {
   return Math.min(C.critCap, (base + (bonusCrit || 0)) * Math.max(0, 1 + (st.critInc || 0) + mod(src, 'critChance')));
 }
 
-function dealDamage(b, src, tgt, raw, { school, ability, bonusCrit = 0, dot = null, ignoreArmor = false, noCrit = false, proc = null, exact = false, forceCrit = false }) {
+function dealDamage(b, src, tgt, raw, { school, ability, bonusCrit = 0, dot = null, asDot = false, ignoreArmor = false, noCrit = false, proc = null, exact = false, forceCrit = false }) {
   if (!tgt.alive) return 0;
   if (mod(tgt, 'invulnerable') > 0) return 0; // Stasis
   // pinnacle bosses: immune to a school (Twin Wardens) or while their adds live (Hollow King)
@@ -847,15 +868,10 @@ function dealDamage(b, src, tgt, raw, { school, ability, bonusCrit = 0, dot = nu
     return 0;
   }
   // exact: an already-final amount (Assassin's Mark replaying recorded damage) — only shields and the arena factor apply
-  let amount = exact ? raw : raw * (1 + src.bonuses.damagePct + mod(src, 'damagePct') + mod(src, school === 'magical' ? 'magDamagePct' : 'physDamagePct')
-    + (tgt.boss ? mod(src, 'damageVsBossPct') : 0) + (hpPct(tgt) < 35 ? mod(src, 'executeDamagePct') : 0));
+  // asDot: a hit made of damage over time (Reap consuming DoTs) also counts "increased damage over time"
+  let amount = exact ? raw : raw * Math.max(0, 1 + increasedDamage(src, tgt, school, { dot: !!dot || asDot })) * moreDamage(src, tgt);
   let crit = false, blocked = false;
   if (!exact) {
-  if (src.passives) {
-    if (src.passives.damageVsBossPct && tgt.boss) amount *= 1 + src.passives.damageVsBossPct;
-    if (src.passives.damageVsHighHpPct && hpPct(tgt) > 80) amount *= 1 + src.passives.damageVsHighHpPct;
-  }
-  if (src.vsEnemy && tgt.defId in src.vsEnemy) amount *= 1 + src.vsEnemy[tgt.defId];
   if (b.hooks?.damageMult) amount *= b.hooks.damageMult(src, tgt, school);
   if (b.pvp && src.side !== tgt.side) amount *= b.pvp.damageMult ?? 1; // Arena: players hit each other softer
   if (!noCrit && (forceCrit || b.rng() < critChanceOf(src, { bonusCrit }))) { crit = true; amount *= src.stats.critDamage; src.lastHitCrit = true; }
@@ -1190,14 +1206,14 @@ export function previewAbility(u, abilityId, { rank = null } = {}) {
   if (!ab) return null;
   const r = rank ?? (u.ranks?.[abilityId] || 1);
   const rm = 1 + CONFIG.abilityRankBonus * (r - 1);
-  const out = school => 1 + u.bonuses.damagePct + mod(u, 'damagePct') + mod(u, school === 'magical' ? 'magDamagePct' : 'physDamagePct');
+  const out = (school, dot = false) => Math.max(0, 1 + increasedDamage(u, null, school, { dot })) * moreDamage(u, null);
   const healMult = 1 + u.bonuses.healingPct + mod(u, 'healingDonePct');
   const lines = [];
   for (const eff of ab.effects || []) {
     const st = STATUSES[eff.status];
     switch (eff.kind) {
       case 'damage': case 'consume_dots': {
-        if (eff.kind === 'consume_dots') { lines.push({ kind: 'consume', perSecondLeft: Math.round(effPower(u, eff.stat || 'magPower') * (eff.power || 0.15) * rm * (1 + (u.bonuses.dotDamagePct || 0)) * out(eff.school || 'magical')), school: eff.school || 'magical' }); break; }
+        if (eff.kind === 'consume_dots') { lines.push({ kind: 'consume', perSecondLeft: Math.round(effPower(u, eff.stat || 'magPower') * (eff.power || 0.15) * rm * out(eff.school || 'magical', true)), school: eff.school || 'magical' }); break; }
         const school = eff.school || 'physical';
         const hit = effPower(u, eff.stat) * eff.power * rm * out(school);
         const chance = eff.critIfStatus ? null : critChanceOf(u, { bonusCrit: eff.bonusCrit });
@@ -1220,7 +1236,7 @@ export function previewAbility(u, abilityId, { rank = null } = {}) {
         if (st.type === 'buff') dur *= 1 + (u.bonuses.buffDurationPct || 0);
         if (st.tick === 'damage') {
           dur *= 1 + (u.bonuses.dotDurationPct || 0);
-          v *= (1 + (u.bonuses.dotDamagePct || 0)) * out(st.school || 'physical') * (1 + Math.max(0, mod(u, 'dotSpeedPct')));
+          v *= out(st.school || 'physical', true) * (1 + Math.max(0, mod(u, 'dotSpeedPct')));
           lines.push({ kind: 'dot', status: eff.status, perSecond: Math.round(v), duration: dur, total: Math.round(v * dur), stacks: eff.stacks || 1, canCrit: !!st.canCrit, crit: st.canCrit ? critChanceOf(u) : 0 });
         } else if (st.tick === 'heal') {
           v *= healMult;
@@ -1240,5 +1256,5 @@ export function previewAbility(u, abilityId, { rank = null } = {}) {
   };
 }
 
-export const __test = { applyEffect };
+export const __test = { applyEffect, increasedDamage, moreDamage, dealDamage };
 export { alliesOf, enemiesOf };

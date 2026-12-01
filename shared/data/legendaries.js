@@ -9,7 +9,7 @@
 //   target:  'self' | 'target' | 'source' | 'randomEnemy' | 'lowestAlly' | 'allAllies'
 //   effect:  any ability effect (damage/heal/status/shield/resource) plus
 //            { kind:'reflect', pct } · { kind:'healPct', pct } · { kind:'shieldPct', pct, duration } · { kind:'cooldowns', seconds }
-// Passive format: { damageVsBossPct, damageVsHighHpPct, costPct }
+// Passive format: { damageVsBossMore, damageVsHighHpMore ("more" damage: several multiply), costPct, doubleStrike }
 // Images: assets/items/unique_<id>.png and assets/items/set_<setId>_<baseId>.png (fall back to the base item image)
 import { generateItem, ITEM_BASES, itemStats, itemName, rollAffixes } from './items.js';
 import { rarityById } from '../config.js';
@@ -125,7 +125,8 @@ export function setStatBonuses(ch) {
 export function equipmentEffects(ch) {
   const procs = [];
   const passives = {};
-  const addPassive = p => { for (const [k, v] of Object.entries(p || {})) passives[k] = (passives[k] || 0) + v; };
+  // "…More" passives multiply with each other ((1 + a) × (1 + b) − 1), everything else adds up
+  const addPassive = p => { for (const [k, v] of Object.entries(p || {})) passives[k] = k.endsWith('More') ? (1 + (passives[k] || 0)) * (1 + v) - 1 : (passives[k] || 0) + v; };
   for (const it of Object.values(ch.equipment || {})) {
     const u = it?.unique ? UNIQUES[it.unique] : null;
     if (!u) continue;

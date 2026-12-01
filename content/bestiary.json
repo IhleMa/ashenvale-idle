@@ -64,7 +64,7 @@
       "text": "Becomes almost immune for a few seconds (Stone Skin) — use that window for defensive and healing abilities, not burst."
     },
     { "if": { "enrages": true }, "text": "Enrages{enrageAfter} — bring enough damage to finish before then." },
-    { "if": { "hasAbility": "e_frenzy" }, "text": "Frenzies at low health (+15% damage) — burst it down from 60%." },
+    { "if": { "hasAbility": "e_frenzy" }, "text": "Frenzies at low health (15% increased damage) — burst it down from 60%." },
     {
       "if": { "hasTag": "elite" },
       "text": "Elite: much tougher than normal enemies and more likely to drop uniques and set items."

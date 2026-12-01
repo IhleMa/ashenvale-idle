@@ -3,7 +3,7 @@
   "classId": "bard",
   "unlockLevel": 14,
   "type": "debuff",
-  "description": "Every enemy deals 15% less damage for 8 seconds.",
+  "description": "Every enemy deals 15% reduced damage for 8 seconds.",
   "cost": 20,
   "cooldown": 15,
   "target": "enemy",

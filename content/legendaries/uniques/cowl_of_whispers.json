@@ -27,7 +27,7 @@
       }
     }
   ],
-  "description": "Critical hits expose the target (+15% damage taken for 5s).",
+  "description": "Critical hits expose the target (15% increased damage taken for 5s).",
   "order": 100,
   "zones": [
     "shadowfell"

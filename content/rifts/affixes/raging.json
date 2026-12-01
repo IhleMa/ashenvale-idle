@@ -1,7 +1,7 @@
 {
   "name": "Raging",
   "icon": "😡",
-  "description": "Non-boss enemies enrage below 30% health (+50% damage, +30% attack speed). Kill them quickly once they get low.",
+  "description": "Non-boss enemies enrage below 30% health (50% more damage, +30% attack speed). Kill them quickly once they get low.",
   "mechanics": [
     {
       "type": "enemyLowHealth",

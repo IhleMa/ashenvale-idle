@@ -2,6 +2,6 @@
   "name": "Battle Cry",
   "type": "buff",
   "mods": { "damagePct": 0.15 },
-  "description": "Deals 15% more damage.",
+  "description": "Deals 15% increased damage.",
   "order": 150
 }

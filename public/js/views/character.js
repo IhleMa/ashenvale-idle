@@ -213,7 +213,7 @@ function roleTip(role) {
   const parts = [];
   if (r.threatMult) parts.push(`Generates ${r.threatMult}× threat`);
   if (r.damageTakenPct) parts.push(`${Math.round(r.damageTakenPct * 100)}% damage taken`);
-  if (r.damagePct) parts.push(`+${Math.round(r.damagePct * 100)}% damage`);
+  if (r.damagePct) parts.push(`${Math.round(r.damagePct * 100)}% increased damage`);
   if (r.healingPct) parts.push(`+${Math.round(r.healingPct * 100)}% healing`);
   if (r.buffDurationPct) parts.push(`+${Math.round(r.buffDurationPct * 100)}% buff duration`);
   return `<b>${esc(r.label)}</b><br>${parts.join('<br>')}`;

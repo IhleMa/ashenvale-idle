@@ -94,7 +94,7 @@
       "group": "defense"
     },
     "damagePct": {
-      "label": "Damage",
+      "label": "increased Damage",
       "base": 0.02,
       "perLevel": 0.0008,
       "pct": true,
@@ -111,7 +111,7 @@
       "group": "offense"
     },
     "physDamagePct": {
-      "label": "Physical Damage",
+      "label": "increased Physical Damage",
       "base": 0.03,
       "perLevel": 0.0012,
       "pct": true,
@@ -129,7 +129,7 @@
       "group": "offense"
     },
     "magDamagePct": {
-      "label": "Magic Damage",
+      "label": "increased Magic Damage",
       "base": 0.03,
       "perLevel": 0.0012,
       "pct": true,
@@ -177,7 +177,7 @@
       "group": "offense"
     },
     "dotDamagePct": {
-      "label": "Damage over Time",
+      "label": "increased Damage over Time",
       "base": 0.04,
       "perLevel": 0.0015,
       "pct": true,
@@ -188,7 +188,7 @@
       "group": "offense"
     },
     "minionDamagePct": {
-      "label": "Minion Damage",
+      "label": "increased Minion Damage",
       "base": 0.04,
       "perLevel": 0.0015,
       "pct": true,
@@ -481,7 +481,7 @@
       "group": "utility"
     },
     "damageVsBossPct": {
-      "label": "Damage vs Bosses",
+      "label": "increased Damage vs Bosses",
       "base": 0.03,
       "perLevel": 0.0012,
       "pct": true,
@@ -492,7 +492,7 @@
       "group": "offense"
     },
     "executeDamagePct": {
-      "label": "Damage vs Wounded",
+      "label": "increased Damage vs Wounded",
       "base": 0.04,
       "perLevel": 0.0015,
       "pct": true,

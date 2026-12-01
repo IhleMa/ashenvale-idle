@@ -3,7 +3,7 @@
   "classId": "warlock",
   "unlockLevel": 6,
   "type": "debuff",
-  "description": "A stacking curse: each stack deals 15% magic power per second for 12 seconds and makes the target take 5% more damage from all damage over time.",
+  "description": "A stacking curse: each stack deals 15% magic power per second for 12 seconds and makes the target take 5% increased damage from all damage over time.",
   "cost": 14,
   "cooldown": 4,
   "target": "enemy",

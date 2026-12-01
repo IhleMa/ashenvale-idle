@@ -4,7 +4,7 @@
   "subclass": "templar",
   "unlockLevel": 20,
   "type": "damage",
-  "description": "Consecrate the ground: 120% magic damage to all enemies, weakening them (20% less damage) for 5 seconds.",
+  "description": "Consecrate the ground: 120% magic damage to all enemies, weakening them (20% reduced damage) for 5 seconds.",
   "cost": 45,
   "cooldown": 14,
   "target": "enemy",

@@ -15,8 +15,12 @@ export const statName = s => STAT[s] || s || 'power';
 export const sec = s => `${Math.round(s * 10) / 10} s`;
 const resourceName = classId => CLASSES[classId]?.resource?.name || 'resource';
 
+// "increased"/"reduced" add up in one pool, "more"/"less" multiply on their own (see the wiki: Damage)
+export const incText = (v, what) => `${pct(Math.abs(v))} ${v < 0 ? 'reduced' : 'increased'} ${what}`;
+export const moreText = (v, what) => `${pct(Math.abs(v))} ${v < 0 ? 'less' : 'more'} ${what}`;
 const MOD_TEXT = {
-  damagePct: v => `${signed(v)} damage dealt`, damageTakenPct: v => `${signed(v)} damage taken`, defensePct: v => `${signed(v)} defense`,
+  damagePct: v => incText(v, 'damage'), damageMore: v => moreText(v, 'damage'), physDamagePct: v => incText(v, 'physical damage'), magDamagePct: v => incText(v, 'magic damage'),
+  dotDamagePct: v => incText(v, 'damage over time'), damageVsBossPct: v => incText(v, 'damage against bosses'), damageTakenPct: v => `${signed(v)} damage taken`, defensePct: v => `${signed(v)} defense`,
   attackSpeedPct: v => `${signed(v)} more attack speed`, healingTakenPct: v => `${signed(v)} healing received`, healingDonePct: v => `${signed(v)} healing done`,
   dotTakenPct: v => `${signed(v)} damage taken from damage over time`, dotSpeedPct: v => `own damage over time ticks ${signed(v)} faster`, dodge: v => `${pct(v)} chance to dodge physical hits`,
   thornsPct: v => `attackers take ${pct(v)} of their hit back`, invulnerable: () => 'takes no damage', undying: () => 'cannot drop below 1 health',
@@ -63,9 +67,9 @@ export function effText(eff, classId, opts = {}) {
       let t = `deals ${pw(eff.power * hits, eff.stat)}${eff.perSpent ? ` per point of ${resourceName(classId)} spent` : ''} as ${eff.school || 'physical'} damage${hits > 1 ? ` in ${hits} hits` : ''}`;
       if (eff.bonusCrit) t += ` (${signed(eff.bonusCrit)} added base critical chance)`;
       const exB = (eff.executeBelowByRank ? eff.executeBelowByRank[Math.min(eff.executeBelowByRank.length, opts.rank || 1) - 1] : eff.executeBelow || 0) + (eff.executeBelowAdd || 0);
-      if (exB) t += eff.executeStacks ? `; against targets below ${pct(exB)} health +${pct(eff.executeStacks.perStack)} for every ${statusLink(eff.executeStacks.status)} stack on them` : `, ×${eff.executeMult || 2} against targets below ${pct(exB)} health`;
+      if (exB) t += eff.executeStacks ? `; against targets below ${pct(exB)} health ${pct(eff.executeStacks.perStack)} more damage for every ${statusLink(eff.executeStacks.status)} stack on them` : `, ×${eff.executeMult || 2} against targets below ${pct(exB)} health`;
       if (eff.splash) t += `, and ${pct(eff.splash)} of that to every other enemy`;
-      if (eff.consumeStacks) t += `; consumes every ${statusLink(eff.consumeStacks.status)} on every enemy for +${pct(eff.consumeStacks.perStack)} damage per stack`;
+      if (eff.consumeStacks) t += `; consumes every ${statusLink(eff.consumeStacks.status)} on every enemy for ${pct(eff.consumeStacks.perStack)} more damage per stack`;
       if (eff.onHit) t += `; every hit also ${eff.onHit.map(e => effText(e, classId, { ...opts, withStatus: false }).replace(/^applies/, 'adds')).join(', ')}`;
       if (eff.critResource) t += `; a critical hit refunds ${eff.critResource} ${resourceName(classId)}`;
       if (eff.critIfStatus) t += `; always crits against targets with ${statusLink(eff.critIfStatus)}`;

@@ -3,7 +3,7 @@
   "classId": "sentinel",
   "unlockLevel": 4,
   "type": "buff",
-  "description": "Takes 30% less damage for 6 seconds.",
+  "description": "Takes 30% reduced damage for 6 seconds.",
   "cost": 20,
   "cooldown": 15,
   "target": "self",

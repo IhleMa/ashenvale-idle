@@ -4,7 +4,7 @@
   "subclass": "demonologist",
   "unlockLevel": 20,
   "type": "buff",
-  "description": "All your minions deal 40% more damage, attack 30% faster and take 25% less damage for 10 seconds.",
+  "description": "All your minions deal 40% increased damage, attack 30% faster and take 25% reduced damage for 10 seconds.",
   "cost": 35,
   "cooldown": 22,
   "target": "ally",
