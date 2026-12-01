@@ -1,4 +1,5 @@
 // Player state model and all validated player actions (pure game logic, no networking).
+import { isAshen, zoneOpen, difficultyName, nextAshenZone, lastZone, zoneOrder } from '../shared/difficulty.js';
 import { pinnacleState } from '../shared/pinnacle.js';
 import { cleanGroups } from '../shared/statFilter.js';
 import crypto from 'node:crypto';
@@ -80,6 +81,11 @@ export function migratePlayer(p) {
   const furthest = Math.max(-1, ...chain.map((z, i) => (p.unlockedZones.includes(z.id) ? i : -1)));
   for (let i = 0; i < furthest; i++) if (!p.unlockedZones.includes(chain[i].id)) p.unlockedZones.push(chain[i].id);
   p.unlockedZones = p.unlockedZones.filter(id => ZONES[id]);
+  // the Ashen difficulty: zones opened there, its boss kills, and which difficulty the player fights on
+  p.ashenZones = (p.ashenZones || []).filter(id => ZONES[id]);
+  p.ashenBossKills ||= {};
+  if (lastZone() && p.bossKills?.[lastZone().id] && !p.ashenZones.length) p.ashenZones.push(zoneOrder()[0].id); // beat the last boss before Ashen existed
+  if (p.difficulty !== 'ashen' || !p.ashenZones.includes(p.zone)) p.difficulty = 'normal';
   if (!ZONES[p.zone]) p.zone = chain[0].id;
   while (p.parties.length < CONFIG.party.presets) p.parties.push({ name: `Party ${p.parties.length + 1}`, members: p.heroId ? [p.heroId] : [] });
   for (const ch of Object.values(p.characters)) {
@@ -579,15 +585,27 @@ export function coopPicks(p) {
 }
 
 // --------------------------------------------------------------------------- zones
-export function setZone(p, { zoneId }) {
+export function setZone(p, { zoneId, difficulty }) {
   if (!ZONES[zoneId]) fail('Unknown zone');
-  if (!p.unlockedZones.includes(zoneId)) fail('Zone locked — defeat the previous zone boss');
+  const d = difficulty === undefined ? p.difficulty || 'normal' : isAshen(difficulty) ? 'ashen' : 'normal';
+  if (!zoneOpen(p, zoneId, d)) fail(isAshen(d) ? `${ZONES[zoneId].name} isn't open on ${difficultyName(d)} yet — defeat the previous ${difficultyName(d)} zone boss` : 'Zone locked — defeat the previous zone boss');
   p.zone = zoneId;
+  p.difficulty = d;
 }
 
-export function onBossDefeated(p, zoneId) {
+// returns the zones it opened: [{ ...zone, difficulty }]
+export function onBossDefeated(p, zoneId, difficulty = 'normal') {
+  p.ashenZones ||= []; p.ashenBossKills ||= {};
+  if (isAshen(difficulty)) {
+    p.ashenBossKills[zoneId] = (p.ashenBossKills[zoneId] || 0) + 1;
+    const next = nextAshenZone(zoneId);
+    if (next && !p.ashenZones.includes(next.id)) { p.ashenZones.push(next.id); return [{ ...next, difficulty: 'ashen' }]; }
+    return [];
+  }
   p.bossKills[zoneId] = (p.bossKills[zoneId] || 0) + 1;
   const unlocked = [];
+  // the last Normal boss opens the Ashen difficulty
+  if (zoneId === lastZone()?.id && !p.ashenZones.length) { p.ashenZones.push(zoneOrder()[0].id); unlocked.push({ ...zoneOrder()[0], difficulty: 'ashen' }); }
   for (const z of Object.values(ZONES)) {
     if (z.unlock === zoneId && !p.unlockedZones.includes(z.id)) { p.unlockedZones.push(z.id); unlocked.push(z); }
   }
@@ -772,7 +790,7 @@ export function xpBoostMult(p, at = Date.now()) {
 export function publicPlayer(p) {
   return {
     id: p.id, name: p.name, heroId: p.heroId, characters: p.characters, gold: p.gold, premium: p.premium || 0, inventory: p.inventory,
-    parties: p.parties, activeParty: p.activeParty, zone: p.zone, unlockedZones: p.unlockedZones, bossKills: p.bossKills,
+    parties: p.parties, activeParty: p.activeParty, zone: p.zone, unlockedZones: p.unlockedZones, bossKills: p.bossKills, difficulty: p.difficulty || 'normal', ashenZones: p.ashenZones || [], ashenBossKills: p.ashenBossKills || {},
     recruitment: { ...p.recruitment, costs: Object.fromEntries(p.recruitment.offers.map(o => [o.offerId, recruitCost(p, o)])) },
     stats: p.stats, achievements: p.achievements, settings: p.settings, coopChars: p.coopChars,
     town: p.town, expeditions: p.expeditions || [], mailbox: p.mailbox || [], serverTime: Date.now(),

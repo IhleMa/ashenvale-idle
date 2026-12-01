@@ -1,4 +1,5 @@
 // Combat view: live, server-driven battle display (presentation only — all math happens on the server).
+import { ASHEN } from '/shared/difficulty.js';
 import { PINNACLE_BOSSES } from '/shared/pinnacle.js';
 import { morphed } from '../morph.js';
 import { parseGemKey, gemName } from '/shared/gems.js';
@@ -276,8 +277,12 @@ function headerHtml(k, b) {
   const p = state.player;
   const zone = ZONES[p.zone];
   const zones = Object.values(ZONES).sort((a, c) => a.order - c.order);
-  const zoneControls = () => `<select data-zone aria-label="Zone">${zones.map(z => `<option value="${z.id}" ${z.id === p.zone ? 'selected' : ''} ${p.unlockedZones.includes(z.id) ? '' : 'disabled'}>${esc(z.name)} (Lv ${z.levelRange[0]}–${z.levelRange[1]})${p.unlockedZones.includes(z.id) ? '' : ' 🔒'}</option>`).join('')}</select>
-      <button class="btn danger" data-boss ${tipAttr(`Challenge <b>${esc(ENEMIES[zone.boss].name)}</b>. Defeating the boss unlocks the next zone.`)}>☠ Challenge Boss</button>`;
+  // difficulty (Ashen opens with the last Normal boss) and zone
+  const ashen = p.difficulty === 'ashen';
+  const open = z => (ashen ? (p.ashenZones || []).includes(z.id) : p.unlockedZones.includes(z.id));
+  const diffSel = (p.ashenZones || []).length ? `<select data-difficulty aria-label="Difficulty" class="${ashen ? 'diff-ashen' : ''}" ${tipAttr(`<b>${esc(ASHEN.name)}</b>: every zone again — all enemies level ${ASHEN.level} and much stronger, ×${ASHEN.rewardMult} XP and gold, more and better loot, and only here items can roll the <b>T0</b> affix tier. Each ${esc(ASHEN.name)} boss opens the next ${esc(ASHEN.name)} zone.`)}><option value="normal" ${ashen ? '' : 'selected'}>Normal</option><option value="ashen" ${ashen ? 'selected' : ''}>🔥 ${esc(ASHEN.name)}</option></select>` : '';
+  const zoneControls = () => `${diffSel}<select data-zone aria-label="Zone">${zones.map(z => `<option value="${z.id}" ${z.id === p.zone ? 'selected' : ''} ${open(z) ? '' : 'disabled'}>${ashen ? `${esc(ASHEN.name)} ` : ''}${esc(z.name)} (Lv ${ashen ? ASHEN.level : `${z.levelRange[0]}–${z.levelRange[1]}`})${open(z) ? '' : ' 🔒'}</option>`).join('')}</select>
+      <button class="btn danger" data-boss ${tipAttr(`Challenge <b>${esc(ENEMIES[zone.boss].name)}</b>${ashen ? ` on ${esc(ASHEN.name)}` : ''}. Defeating the boss unlocks the next ${ashen ? `${esc(ASHEN.name)} ` : ''}zone.`)}>☠ Challenge Boss</button>`;
   if (b?.meta?.kind === 'pinnacle') {
     const def = PINNACLE_BOSSES[b.meta.bossId];
     return `<div class="combat-title"><h2>🏔 ${esc(b.meta.title)}</h2><span class="muted">${esc(def?.summary || '')}</span></div>
@@ -546,6 +551,13 @@ export const combatView = {
     el.addEventListener('change', async e => {
       const t = e.target;
       if (t.matches('[data-zone]')) await run(act('set_zone', { zoneId: t.value }));
+      else if (t.matches('[data-difficulty]')) {
+        // switching difficulty keeps the zone if it's open there, else the furthest open one
+        const p = state.player, d = t.value;
+        const openIds = d === 'ashen' ? p.ashenZones || [] : p.unlockedZones;
+        const zoneId = openIds.includes(p.zone) ? p.zone : Object.values(ZONES).filter(z => openIds.includes(z.id)).sort((a, c) => c.order - a.order)[0]?.id;
+        await run(act('set_zone', { zoneId, difficulty: d }));
+      }
       else if (t.matches('[data-log-source]')) { filter.source = t.value; changed(); }
       else if (t.matches('[data-crits]')) { filter.critsOnly = t.checked; changed(); }
       else if (t.matches('[data-autoscroll]')) { filter.autoscroll = t.checked; saveFilter(filter); }

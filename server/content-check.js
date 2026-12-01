@@ -221,10 +221,11 @@ export function validateContent(C) {
   if (!tiers.length) err('items.affixTiers', 'needs at least one tier');
   tiers.forEach((t, i) => {
     const w = `items.affixTiers[${i}]`;
-    num(`${w}.tier`, t.tier, { min: 1 }); num(`${w}.minLevel`, t.minLevel, { min: 1 }); num(`${w}.weight`, t.weight, { min: 0 }); num(`${w}.min`, t.min, { min: 0 }); num(`${w}.max`, t.max, { min: 0 });
+    num(`${w}.tier`, t.tier, { min: t.exclusive ? 0 : 1 }); // T0 only as an exclusive tier (Ashen)
+    if (t.exclusive && !['ashen'].includes(t.exclusive)) err(`${w}.exclusive`, 'unknown source (ashen)'); num(`${w}.minLevel`, t.minLevel, { min: 1 }); num(`${w}.weight`, t.weight, { min: 0 }); num(`${w}.min`, t.min, { min: 0 }); num(`${w}.max`, t.max, { min: 0 });
     if (t.max < t.min) err(`${w}.max`, 'must be at least min');
   });
-  if (!tiers.some(t => t.minLevel <= 1)) err('items.affixTiers', 'one tier needs minLevel 1, or level-1 items get no affixes');
+  if (!tiers.some(t => t.minLevel <= 1 && !t.exclusive)) err('items.affixTiers', 'one tier needs minLevel 1, or level-1 items get no affixes');
   for (const k of ['prefix', 'suffix']) num(`items.affixLimits.${k}`, items.affixLimits?.[k], { min: 0 });
   for (const s of items.pctStats || []) if (!(s in affixStats)) err('items.pctStats', `unknown stat "${s}"`);
   if (items.sockets && !rarities.has(items.sockets.guaranteedFromRarity)) err('items.sockets.guaranteedFromRarity', 'unknown rarity');

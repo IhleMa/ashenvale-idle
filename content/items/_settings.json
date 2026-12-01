@@ -622,6 +622,7 @@
     "guaranteedFromRarity": "legendary"
   },
   "affixTiers": [
+    { "tier": 0, "minLevel": 60, "weight": 1.5, "min": 2.31, "max": 2.6, "exclusive": "ashen" },
     {
       "tier": 1,
       "minLevel": 52,

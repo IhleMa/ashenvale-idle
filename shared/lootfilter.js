@@ -2,6 +2,7 @@
 // salvaged into materials or sold. Shared so the client can preview exactly what the server does.
 import { CONFIG, rarityIndex } from './config.js';
 import { SLOTS, AFFIXES, AFFIX_TIERS, canEquip } from './data/items.js';
+const MIN_TIER = Math.min(...AFFIX_TIERS.map(t => t.tier)), MAX_TIER = Math.max(...AFFIX_TIERS.map(t => t.tier));
 import { computeStats, powerRating } from './stats.js';
 import { CONTENT, onContentReload, refillArray } from './content.js';
 
@@ -48,8 +49,8 @@ export function sanitizeFilter(f) {
     unusable: !!r.unusable,
     anyStats: list(r.anyStats, x => FILTER_STATS.includes(x)),
     noStats: list(r.noStats, x => FILTER_STATS.includes(x)),
-    bestTierMax: num(r.bestTierMax, 1, AFFIX_TIERS.length),
-    bestTierMin: num(r.bestTierMin, 1, AFFIX_TIERS.length),
+    bestTierMax: num(r.bestTierMax, MIN_TIER, MAX_TIER),
+    bestTierMin: num(r.bestTierMin, MIN_TIER, MAX_TIER),
   }));
   return { enabled: !!f?.enabled, protectUpgrades: f?.protectUpgrades !== false, rules };
 }

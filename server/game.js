@@ -14,6 +14,7 @@ import { Rankings } from './rankings.js';
 import { COSMETICS, COSMETIC_KINDS, cosmetic, ownsCosmetic, publicCosmetics } from '../shared/data/cosmetics.js';
 import { Arena } from './arena.js';
 import { Pinnacle } from './pinnacle.js';
+import { ASHEN, isAshen, zoneOpen, ashenScale } from '../shared/difficulty.js';
 import { PINNACLE, PINNACLE_BOSSES, pinnacleWaves, pinnacleScale, pinnacleState } from '../shared/pinnacle.js';
 import { AuctionHouse } from './auction.js';
 import { adminActions } from './admin.js';
@@ -531,7 +532,7 @@ export class Game {
     rename_party(s, d) { L.renameParty(s.player, d); },
     activate_party(s, d) { L.activateParty(s.player, d); this.abortSolo(s); },
     set_zone(s, d) {
-      L.setZone(s.player, d);
+      L.setZone(s.player, { zoneId: d.zoneId, difficulty: d.difficulty });
       // the group leader takes the group along; members only change where they fight alone
       const g = this.groupOf(s.player.id);
       if (g && this.groupActive(g) && g.leaderId === s.player.id) { if (!g.fight || g.fight.kind === 'idle' || g.fight.kind === 'boss') this.setGroupNext(g, null); this.groupMessage(g, `${s.player.name} leads the group to ${ZONES[s.player.zone]?.name}.`); this.broadcastGroup(g); return; }
@@ -539,11 +540,12 @@ export class Game {
     },
     challenge_boss(s, d) {
       const zoneId = d.zoneId;
-      if (!ZONES[zoneId] || !s.player.unlockedZones.includes(zoneId)) fail('Zone locked');
+      const difficulty = d.difficulty === undefined ? s.player.difficulty || 'normal' : isAshen(d.difficulty) ? 'ashen' : 'normal';
+      if (!ZONES[zoneId] || !zoneOpen(s.player, zoneId, difficulty)) fail('Zone locked');
       const g = this.leaderGroup(s.player);
-      if (g) { this.setGroupNext(g, { kind: 'boss', zoneId }); return; }
+      if (g) { this.setGroupNext(g, { kind: 'boss', zoneId, difficulty }); return; }
       this.abortSolo(s);
-      s.solo = { next: { kind: 'boss', zoneId }, restUntil: 0 };
+      s.solo = { next: { kind: 'boss', zoneId, difficulty }, restUntil: 0 };
     },
     // ---- arena
     arena_set_party(s, d) { this.arena.setParty(s.player, d); },
@@ -748,12 +750,18 @@ export class Game {
     } else {
       const zone = ZONES[next.zoneId] || ZONES[leader.zone] || ZONES.whispering_woods;
       const boss = next.kind === 'boss';
+      // the leader's difficulty — Ashen only where the leader has opened that zone on Ashen
+      const ashen = isAshen(next.difficulty ?? leader.difficulty) && zoneOpen(leader, zone.id, 'ashen');
+      const fixedLevel = ashen ? ASHEN.level : null;
+      const scale = ashen ? ashenScale(zone.id, boss) : (boss ? zone.bossScale : zone.scale) || { hp: 1, damage: 1 };
+      const name = ashen ? `${ASHEN.name} ${zone.name}` : zone.name;
       fight.kind = boss ? 'boss' : 'idle';
       fight.zoneId = zone.id;
+      fight.difficulty = ashen ? 'ashen' : 'normal';
       fight.battle = createBattle({
-        seed: randomSeed(), allies, waves: boss ? bossWaves(zone.id, heroLevel) : idleWaves(zone.id, heroLevel, rng, allChars.length),
-        scale: (boss ? zone.bossScale : zone.scale) || { hp: 1, damage: 1 },
-        meta: { kind: fight.kind, zoneId: zone.id, title: boss ? `Boss: ${zone.name}` : zone.name, level: zoneLevel(zone, heroLevel), group, players: players.length },
+        seed: randomSeed(), allies, waves: boss ? bossWaves(zone.id, heroLevel, { fixedLevel }) : idleWaves(zone.id, heroLevel, rng, allChars.length, { fixedLevel }),
+        scale,
+        meta: { kind: fight.kind, zoneId: zone.id, difficulty: fight.difficulty, title: boss ? `Boss: ${name}` : name, level: fixedLevel ?? zoneLevel(zone, heroLevel), group, players: players.length },
       });
     }
     for (const p of players) L.recordBestiary(p, { seen: fight.battle.waves.flat().map(w => w.enemyId).filter(Boolean) });
@@ -797,11 +805,14 @@ export class Game {
           p.stats.bossKills += b.kills.filter(x => x.boss).length;
           this.questDone(p, Q.track(p, 'coop', 1));
         } else {
-          rewards = computeRewards(b.kills, createRng(randomSeed()), { lootMult, zoneId: fight.zoneId });
+          const ashen = fight.difficulty === 'ashen';
+          rewards = computeRewards(b.kills, createRng(randomSeed()), ashen
+            ? { lootMult: lootMult * (ASHEN.lootMult ?? 1), lootBoost: ASHEN.lootBoost ?? 0, rewardMult: ASHEN.rewardMult ?? 1, zoneId: fight.zoneId, source: 'ashen' }
+            : { lootMult, zoneId: fight.zoneId });
           if (fight.kind === 'boss') {
             p.stats.bossKills++;
-            const unlocked = L.onBossDefeated(p, fight.zoneId);
-            for (const z of unlocked) this.toast(p.id, `New zone unlocked: ${z.name}!`, 'success');
+            const unlocked = L.onBossDefeated(p, fight.zoneId, fight.difficulty);
+            for (const z of unlocked) this.toast(p.id, z.difficulty === 'ashen' ? (ashen ? `🔥 ${ASHEN.name} ${z.name} is open!` : `🔥 The ${ASHEN.name} difficulty is open: every zone again, much harder, with better loot and the T0 affix tier. Start with ${ASHEN.name} ${z.name}!`) : `New zone unlocked: ${z.name}!`, z.difficulty === 'ashen' ? 'achievement' : 'success');
             summary.unlocked = unlocked.map(z => z.id);
           }
         }
@@ -995,6 +1006,7 @@ export class Game {
     const chars = L.activePartyChars(p);
     if (!chars.length) return null;
     const zone = ZONES[p.zone];
+    const ashen = isAshen(p.difficulty) && zoneOpen(p, zone.id, 'ashen'); // offline on Ashen: its enemies and rewards
     const rng = createRng(randomSeed());
     const startLevels = Object.fromEntries(chars.map(c => [c.id, c.level]));
     let simTime = 0, fights = 0, wins = 0, xp = 0, gold = 0, kills = 0, itemsKept = 0, itemsSold = 0;
@@ -1005,7 +1017,7 @@ export class Game {
     while (simTime < seconds && fights < CONFIG.offline.maxSimulatedFights) {
       const h = L.hero(p);
       const at = (p.lastActive || Date.now()) + simTime * 1000;
-      const b = createBattle({ seed: rng.int(1, 2 ** 31), allies: buildPartyUnits(chars, { ownerId: p.id, ownerName: p.name, buffs: elixirBonuses(p, at), vsEnemy: masteryMap(p) }), waves: idleWaves(zone.id, h.level, rng, chars.length), scale: zone.scale || { hp: 1, damage: 1 } });
+      const b = createBattle({ seed: rng.int(1, 2 ** 31), allies: buildPartyUnits(chars, { ownerId: p.id, ownerName: p.name, buffs: elixirBonuses(p, at), vsEnemy: masteryMap(p) }), waves: idleWaves(zone.id, h.level, rng, chars.length, { fixedLevel: ashen ? ASHEN.level : null }), scale: ashen ? ashenScale(zone.id) : zone.scale || { hp: 1, damage: 1 } });
       runToEnd(b);
       if (b.kills.length) lastKills = b.kills;
       fights++;
@@ -1013,7 +1025,9 @@ export class Game {
       L.recordBestiary(p, { kills: b.kills });
       if (b.state !== 'victory') { Q.onBattle(p, { won: false, kills: b.kills }); this.balance.recordBattle(p, b, { activity: 'offline', place: zone.id }); continue; }
       wins++;
-      const r = this.applyElixirRewards(p, computeRewards(b.kills, rng, { rewardMult: CONFIG.offline.efficiency, lootMult: this.settings.get('lootRate'), zoneId: zone.id }), at);
+      const r = this.applyElixirRewards(p, computeRewards(b.kills, rng, ashen
+        ? { rewardMult: CONFIG.offline.efficiency * (ASHEN.rewardMult ?? 1), lootMult: this.settings.get('lootRate') * (ASHEN.lootMult ?? 1), lootBoost: ASHEN.lootBoost ?? 0, zoneId: zone.id, source: 'ashen' }
+        : { rewardMult: CONFIG.offline.efficiency, lootMult: this.settings.get('lootRate'), zoneId: zone.id }), at);
       for (const [k, v] of Object.entries(r.materials || {})) mats[k] = (mats[k] || 0) + v;
       for (const [k, v] of Object.entries(r.gems || {})) gemsFound[k] = (gemsFound[k] || 0) + v;
       r.kills = b.kills.length;

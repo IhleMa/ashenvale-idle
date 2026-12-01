@@ -12,23 +12,24 @@ export function zoneLevel(zone, heroLevel) {
   return Math.max(zone.levelRange[0], Math.min(zone.levelRange[1], heroLevel));
 }
 
-export function idleWaves(zoneId, heroLevel, rng, partySize = 4) {
+// fixedLevel: every enemy at that level (the Ashen difficulty)
+export function idleWaves(zoneId, heroLevel, rng, partySize = 4, { fixedLevel = null } = {}) {
   const zone = ZONES[zoneId];
-  const lvl = zoneLevel(zone, heroLevel);
+  const lvl = fixedLevel ?? zoneLevel(zone, heroLevel);
   const [mn, mx] = CONFIG.idle.enemiesPerFight;
   const count = rng.int(mn, Math.max(mn, Math.min(mx, partySize)));
   const wave = [];
   for (let i = 0; i < count; i++) {
     const enemyId = rng.pick(zone.enemies);
-    const level = Math.max(zone.levelRange[0], Math.min(zone.levelRange[1], lvl + rng.int(-1, 0)));
+    const level = fixedLevel ?? Math.max(zone.levelRange[0], Math.min(zone.levelRange[1], lvl + rng.int(-1, 0)));
     wave.push({ enemyId, level });
   }
   return [wave];
 }
 
-export function bossWaves(zoneId, heroLevel) {
+export function bossWaves(zoneId, heroLevel, { fixedLevel = null } = {}) {
   const zone = ZONES[zoneId];
-  const lvl = Math.max(zone.levelRange[0] + 2, Math.min(zone.levelRange[1], heroLevel));
+  const lvl = fixedLevel ?? Math.max(zone.levelRange[0] + 2, Math.min(zone.levelRange[1], heroLevel));
   return [bossWave(zone).map(enemyId => ({ enemyId, level: lvl }))];
 }
 
@@ -58,7 +59,7 @@ export function killGold(kill, rng) {
 // Returns { xp, gold, items[] } for a finished (won) battle
 // zoneId: where the fight happened — zone-exclusive uniques/sets and the zone's material can drop
 // noSigils: no Pinnacle Sigils (rifts)
-export function computeRewards(kills, rng, { rewardMult = 1, lootBoost = 0, lootMult = 1, zoneId = null, noSigils = false } = {}) {
+export function computeRewards(kills, rng, { rewardMult = 1, lootBoost = 0, lootMult = 1, zoneId = null, noSigils = false, source = null } = {}) {
   let xp = 0, gold = 0;
   const items = [];
   const materials = {};
@@ -72,7 +73,7 @@ export function computeRewards(kills, rng, { rewardMult = 1, lootBoost = 0, loot
     const count = loot.count || 1;
     for (let i = 0; i < count; i++) {
       const chance = (loot.chance || 0.1) * (k.summoned ? 0.25 : 1) * Math.min(2, rewardMult);
-      if (rng() < chance * lootMult) items.push(generateItem(rng, k.level, { boost: (loot.boost || 0) + lootBoost, minRarity: k.summoned ? 'common' : loot.minRarity || 'common' }));
+      if (rng() < chance * lootMult) items.push(generateItem(rng, k.level, { boost: (loot.boost || 0) + lootBoost, minRarity: k.summoned ? 'common' : loot.minRarity || 'common', source }));
     }
     // uniques & set pieces
     if (!k.summoned) {

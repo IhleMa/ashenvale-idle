@@ -1590,3 +1590,7 @@ html.standalone body { padding-bottom: env(safe-area-inset-bottom); padding-left
 #imp-banner { position: sticky; top: 0; z-index: 1000; padding: 6px 12px; text-align: center; font-size: 13px; color: #fff; display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
 #imp-banner.sandbox { background: linear-gradient(90deg, #1f5f8b, #2f7fb0); }
 #imp-banner.real { background: repeating-linear-gradient(45deg, #8b1f1f, #8b1f1f 14px, #a52a2a 14px, #a52a2a 28px); }
+
+/* the Ashen difficulty */
+select.diff-ashen { border-color: #ff6a3d; color: #ffb08a; box-shadow: 0 0 6px rgba(255, 106, 61, .45); }
+.tier-tag.t0 { background: linear-gradient(90deg, #ff6a3d, #ffd36a); color: #2a0f00; font-weight: 700; }

@@ -77,7 +77,8 @@ const pick = (rng, list, weight) => {
   return list[list.length - 1];
 };
 export const tierDef = t => AFFIX_TIERS.find(x => x.tier === t) || AFFIX_TIERS[AFFIX_TIERS.length - 1];
-export const tiersAt = level => AFFIX_TIERS.filter(t => t.minLevel <= level);
+// "exclusive" tiers (T0: "ashen") only roll on drops from that source
+export const tiersAt = (level, { source = null } = {}) => AFFIX_TIERS.filter(t => t.minLevel <= level && (!t.exclusive || t.exclusive === source));
 export const affixAllowed = (stat, slot) => !AFFIXES[stat].slots || AFFIXES[stat].slots.includes(slot);
 const round = (stat, v) => (PCT_STATS.has(stat) ? Math.round(v * 1000) / 1000 : Math.max(1, Math.round(v)));
 // the value of a rolled affix at an item level
@@ -92,19 +93,19 @@ export function tierRange(stat, tier, level) {
   return [round(stat, v * t.min), round(stat, v * t.max)];
 }
 // one new affix for an item (respecting prefix/suffix limits, slots and stats already on it); null if none fits
-export function rollAffix(rng, item, { type = null } = {}) {
+export function rollAffix(rng, item, { type = null, source = null } = {}) {
   const have = item.affixes || [];
   const count = k => have.filter(a => AFFIXES[a.stat]?.type === k).length;
-  const tiers = tiersAt(item.level);
+  const tiers = tiersAt(item.level, { source });
   const pool = Object.keys(AFFIXES).filter(k => affixAllowed(k, item.slot) && !have.some(a => a.stat === k)
     && (!type || AFFIXES[k].type === type) && count(AFFIXES[k].type) < (I.affixLimits?.[AFFIXES[k].type] ?? 3));
   if (!pool.length || !tiers.length) return null;
   const stat = pick(rng, pool, k => AFFIXES[k].weight || 1);
   return { stat, tier: pick(rng, tiers, t => t.weight).tier, roll: Math.round(rng() * 1000) / 1000 };
 }
-export function rollAffixes(rng, item, count) {
+export function rollAffixes(rng, item, count, { source = null } = {}) {
   item.affixes = [];
-  for (let i = 0; i < count; i++) { const a = rollAffix(rng, item); if (!a) break; item.affixes.push(a); }
+  for (let i = 0; i < count; i++) { const a = rollAffix(rng, item, { source }); if (!a) break; item.affixes.push(a); }
   const rank = a => (AFFIXES[a.stat].type === 'prefix' ? 0 : 1);
   item.affixes.sort((a, b) => rank(a) - rank(b));
   return item.affixes;
@@ -132,7 +133,8 @@ export function itemName(item) {
 // Ascension scales gear down; such items stay bound to their owner until reforged back to their original level
 export const isSoulbound = item => !!item?.statRef;
 
-export function generateItem(rng, level, { boost = 0, minRarity = 'common', baseId = null, uid, rarity: forcedRarity = null } = {}) {
+// source: where it dropped — "ashen" drops can roll the exclusive T0 affix tier
+export function generateItem(rng, level, { boost = 0, minRarity = 'common', baseId = null, uid, rarity: forcedRarity = null, source = null } = {}) {
   const baseIds = Object.keys(ITEM_BASES);
   const base = ITEM_BASES[baseId] || ITEM_BASES[baseIds[Math.floor(rng() * baseIds.length)]];
   const rarity = forcedRarity ? rarityById(forcedRarity) : rollRarity(rng, boost, minRarity);
@@ -142,7 +144,7 @@ export function generateItem(rng, level, { boost = 0, minRarity = 'common', base
     baseId: base.id, name: '', slot: base.slot, rarity: rarity.id, level: lvl,
     requiredLevel: Math.max(1, lvl - I.naming.requiredLevelBelowItemLevel), stats: {}, classes: base.classes, affixes: [],
   };
-  rollAffixes(rng, item, rarity.affixes);
+  rollAffixes(rng, item, rarity.affixes, { source });
   item.stats = itemStats(item);
   item.name = itemName(item);
   const sockets = rollSockets(rng, item);

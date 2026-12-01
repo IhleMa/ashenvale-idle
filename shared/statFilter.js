@@ -5,7 +5,7 @@
 //   count  — at least `min` (and at most `max`) of the stat rows
 //   weight — the sum of value × weight over the rows the item has is between `min` and `max`
 // A row: { stat, min, max, tier, weight, off }. min/max are in the stat's display unit (percent for % stats);
-// tier = the affix must be at least that tier (1 = best); off = row switched off.
+// tier = the affix must be at least that tier (0 = best, Ashen only; 1 = best otherwise); off = row switched off.
 import { PCT_STATS } from './data/items.js';
 
 export const GROUP_TYPES = {
@@ -28,7 +28,7 @@ export function matchStatGroups(item, groups, stats) {
     const lo = num(r.min), hi = num(r.max);
     if (lo != null && v < lo - 1e-9) return false;
     if (hi != null && v > hi + 1e-9) return false;
-    if (r.tier && !(item.affixes || []).some(a => a.stat === r.stat && a.tier <= Number(r.tier))) return false;
+    if (r.tier !== '' && r.tier != null && !(item.affixes || []).some(a => a.stat === r.stat && a.tier <= Number(r.tier))) return false;
     return true;
   };
   for (const g of groups || []) {
@@ -53,7 +53,7 @@ export function cleanGroups(groups, legacy = null) {
   return (Array.isArray(groups) ? groups : []).slice(0, 8).map(g => ({
     type: GROUP_TYPES[g?.type] ? g.type : 'and', min: n(g?.min), max: n(g?.max),
     rows: (Array.isArray(g?.rows) ? g.rows : []).slice(0, 10).map(r => ({
-      stat: str(r?.stat, 30), min: n(r?.min), max: n(r?.max), tier: /^[1-7]?$/.test(String(r?.tier ?? '')) ? String(r?.tier ?? '') : '',
+      stat: str(r?.stat, 30), min: n(r?.min), max: n(r?.max), tier: /^[0-9]?$/.test(String(r?.tier ?? '')) ? String(r?.tier ?? '') : '',
       weight: n(r?.weight), off: !!r?.off,
     })),
   }));
