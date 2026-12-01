@@ -13,14 +13,17 @@ export function zoneLevel(zone, heroLevel) {
 }
 
 // fixedLevel: every enemy at that level (the Ashen difficulty)
-export function idleWaves(zoneId, heroLevel, rng, partySize = 4, { fixedLevel = null } = {}) {
+// enemiesPerFight: [min, max] instead of the normal pack size; mixed: every enemy type of the zone once before any
+// repeats (Ashen: full, even packs — every fight about as hard as the next)
+export function idleWaves(zoneId, heroLevel, rng, partySize = 4, { fixedLevel = null, enemiesPerFight = null, mixed = false } = {}) {
   const zone = ZONES[zoneId];
   const lvl = fixedLevel ?? zoneLevel(zone, heroLevel);
-  const [mn, mx] = CONFIG.idle.enemiesPerFight;
-  const count = rng.int(mn, Math.max(mn, Math.min(mx, partySize)));
+  const [mn, mx] = enemiesPerFight || CONFIG.idle.enemiesPerFight;
+  const count = enemiesPerFight ? rng.int(mn, mx) : rng.int(mn, Math.max(mn, Math.min(mx, partySize)));
+  const bag = mixed ? [...zone.enemies].sort(() => rng() - 0.5) : [];
   const wave = [];
   for (let i = 0; i < count; i++) {
-    const enemyId = rng.pick(zone.enemies);
+    const enemyId = bag.length ? bag.shift() : rng.pick(zone.enemies);
     const level = fixedLevel ?? Math.max(zone.levelRange[0], Math.min(zone.levelRange[1], lvl + rng.int(-1, 0)));
     wave.push({ enemyId, level });
   }

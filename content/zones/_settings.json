@@ -1,5 +1,5 @@
 {
-  "_about": "Zone settings. Every zone is its own file in this folder; co-op encounters are in content/coop/. Each zone has its own material (zone.material) that drops there: materialDrops = chance per normal/elite kill, and the amount a boss drops. Unique and set items with \"zones\": [...] only drop in those zones (rifts count as the zone they are themed on). ashen: the Ashen difficulty — every zone again, opened by the last Normal boss and then boss by boss. Its enemies are all level \"level\"; zones[id] scales their health and damage (boss: the zone boss fight). rewardMult multiplies XP and gold, lootBoost and lootMult improve the loot, and only Ashen drops can roll the T0 affix tier (items/_settings.json affixTiers, \"exclusive\": \"ashen\").",
+  "_about": "Zone settings. Every zone is its own file in this folder; co-op encounters are in content/coop/. Each zone has its own material (zone.material) that drops there: materialDrops = chance per normal/elite kill, and the amount a boss drops. Unique and set items with \"zones\": [...] only drop in those zones (rifts count as the zone they are themed on). ashen: the Ashen difficulty — every zone again, opened by the last Normal boss and then boss by boss. Its enemies are all level \"level\", in packs of enemiesPerFight; zones[id] scales their health and damage (boss: the zone boss fight). rewardMult multiplies XP and gold, lootBoost and lootMult improve the loot, and only Ashen drops can roll the T0 affix tier (items/_settings.json affixTiers, \"exclusive\": \"ashen\").",
   "bossWaveEscorts": 1,
   "materialDrops": {
     "normal": 0.02,
@@ -17,77 +17,81 @@
     "lootMult": 1.5,
     "zones": {
       "whispering_woods": {
-        "hp": 1.0,
-        "damage": 1.0,
-        "bossHp": 1.0,
-        "bossDamage": 1.0
+        "hp": 3.2,
+        "damage": 3.2,
+        "bossHp": 2.3,
+        "bossDamage": 2.3
       },
       "ashen_barrows": {
-        "hp": 1.35,
-        "damage": 1.2,
-        "bossHp": 1.35,
-        "bossDamage": 1.2
+        "hp": 3.3,
+        "damage": 3.3,
+        "bossHp": 2.4,
+        "bossDamage": 2.4
       },
       "mirefen_marsh": {
-        "hp": 1.82,
-        "damage": 1.44,
-        "bossHp": 1.82,
-        "bossDamage": 1.44
+        "hp": 3.7,
+        "damage": 3.7,
+        "bossHp": 2.0,
+        "bossDamage": 2.0
       },
       "emberfall_caverns": {
-        "hp": 2.46,
-        "damage": 1.73,
-        "bossHp": 2.46,
-        "bossDamage": 1.73
+        "hp": 4.8,
+        "damage": 4.8,
+        "bossHp": 2.0,
+        "bossDamage": 2.0
       },
       "sunscorch_dunes": {
-        "hp": 3.32,
-        "damage": 2.07,
-        "bossHp": 3.32,
-        "bossDamage": 2.07
+        "hp": 6.0,
+        "damage": 6.0,
+        "bossHp": 4.0,
+        "bossDamage": 4.0
       },
       "sunken_temple": {
-        "hp": 4.48,
-        "damage": 2.49,
-        "bossHp": 4.48,
-        "bossDamage": 2.49
+        "hp": 7.6,
+        "damage": 7.6,
+        "bossHp": 4.5,
+        "bossDamage": 4.5
       },
       "frostpeak": {
-        "hp": 6.05,
-        "damage": 2.99,
-        "bossHp": 6.05,
-        "bossDamage": 2.99
+        "hp": 11.6,
+        "damage": 11.6,
+        "bossHp": 5.8,
+        "bossDamage": 5.8
       },
       "stormspire_heights": {
-        "hp": 8.17,
-        "damage": 3.58,
-        "bossHp": 8.17,
-        "bossDamage": 3.58
+        "hp": 11.0,
+        "damage": 11.0,
+        "bossHp": 6.9,
+        "bossDamage": 6.9
       },
       "crimson_keep": {
-        "hp": 11.03,
-        "damage": 4.3,
-        "bossHp": 11.03,
-        "bossDamage": 4.3
+        "hp": 14.7,
+        "damage": 14.7,
+        "bossHp": 10.0,
+        "bossDamage": 10.0
       },
       "shadowfell": {
-        "hp": 14.89,
-        "damage": 5.16,
-        "bossHp": 14.89,
-        "bossDamage": 5.16
+        "hp": 20.1,
+        "damage": 20.1,
+        "bossHp": 7.4,
+        "bossDamage": 7.4
       },
       "dragonbone_wastes": {
-        "hp": 20.11,
-        "damage": 6.19,
-        "bossHp": 20.11,
-        "bossDamage": 6.19
+        "hp": 22.4,
+        "damage": 22.4,
+        "bossHp": 10.6,
+        "bossDamage": 10.6
       },
       "voidscar": {
-        "hp": 27.14,
-        "damage": 7.43,
-        "bossHp": 27.14,
-        "bossDamage": 7.43
+        "hp": 31,
+        "damage": 31,
+        "bossHp": 12.7,
+        "bossDamage": 12.7
       }
-    }
+    },
+    "enemiesPerFight": [
+      3,
+      4
+    ]
   }
 }

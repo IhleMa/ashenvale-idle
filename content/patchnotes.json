@@ -3,8 +3,17 @@
     {
       "id": "2026-12-01",
       "date": "2026-12-01",
-      "title": "Increased and more damage",
+      "title": "Increased and more damage, the Ashen difficulty",
       "sections": [
+        {
+          "heading": "Ashen difficulty (new)",
+          "items": [
+            "A second difficulty for every zone: Ashen. Defeating the last Normal boss (the Hollow Sovereign in the Voidscar) opens Ashen Whispering Woods; every Ashen boss opens the next Ashen zone. Heroes who already beat the last boss can start right away.",
+            "Switch between Normal and 🔥 Ashen next to the zone list. All Ashen enemies are level 60, come in full packs of 3–4 (every enemy type of the zone) and get much stronger zone by zone — Ashen Whispering Woods is already harder than the Voidscar, and Ashen Voidscar is out of reach for today's strongest parties; it takes nearly perfect gear.",
+            "Ashen rewards: ×3 XP and gold, more and better loot (all item level 60), and a new T0 affix tier above T1 that only rolls on Ashen drops. The loot filter, inventory stat filters and the Auction House search for T0 too.",
+            "In a group, the group fights on the leader's difficulty; offline progress continues on the difficulty you left."
+          ]
+        },
         {
           "heading": "Combat",
           "items": [

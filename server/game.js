@@ -759,7 +759,7 @@ export class Game {
       fight.zoneId = zone.id;
       fight.difficulty = ashen ? 'ashen' : 'normal';
       fight.battle = createBattle({
-        seed: randomSeed(), allies, waves: boss ? bossWaves(zone.id, heroLevel, { fixedLevel }) : idleWaves(zone.id, heroLevel, rng, allChars.length, { fixedLevel }),
+        seed: randomSeed(), allies, waves: boss ? bossWaves(zone.id, heroLevel, { fixedLevel }) : idleWaves(zone.id, heroLevel, rng, allChars.length, { fixedLevel, enemiesPerFight: ashen ? ASHEN.enemiesPerFight : null, mixed: ashen }),
         scale,
         meta: { kind: fight.kind, zoneId: zone.id, difficulty: fight.difficulty, title: boss ? `Boss: ${name}` : name, level: fixedLevel ?? zoneLevel(zone, heroLevel), group, players: players.length },
       });
@@ -1017,7 +1017,7 @@ export class Game {
     while (simTime < seconds && fights < CONFIG.offline.maxSimulatedFights) {
       const h = L.hero(p);
       const at = (p.lastActive || Date.now()) + simTime * 1000;
-      const b = createBattle({ seed: rng.int(1, 2 ** 31), allies: buildPartyUnits(chars, { ownerId: p.id, ownerName: p.name, buffs: elixirBonuses(p, at), vsEnemy: masteryMap(p) }), waves: idleWaves(zone.id, h.level, rng, chars.length, { fixedLevel: ashen ? ASHEN.level : null }), scale: ashen ? ashenScale(zone.id) : zone.scale || { hp: 1, damage: 1 } });
+      const b = createBattle({ seed: rng.int(1, 2 ** 31), allies: buildPartyUnits(chars, { ownerId: p.id, ownerName: p.name, buffs: elixirBonuses(p, at), vsEnemy: masteryMap(p) }), waves: idleWaves(zone.id, h.level, rng, chars.length, { fixedLevel: ashen ? ASHEN.level : null, enemiesPerFight: ashen ? ASHEN.enemiesPerFight : null, mixed: ashen }), scale: ashen ? ashenScale(zone.id) : zone.scale || { hp: 1, damage: 1 } });
       runToEnd(b);
       if (b.kills.length) lastKills = b.kills;
       fights++;
