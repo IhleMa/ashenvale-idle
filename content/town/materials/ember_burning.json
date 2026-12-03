@@ -1,0 +1,8 @@
+{
+  "name": "Burning Ember",
+  "glyph": "🔥",
+  "color": "#ff8c2a",
+  "group": "ember",
+  "description": "Rerolls one affix on an item of item level 21–40. Drops from enemies of level 21–40 and can be bought in the item's reroll window.",
+  "order": 96
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Smouldering Ember",
+  "glyph": "🔥",
+  "color": "#d9773a",
+  "group": "ember",
+  "description": "Rerolls one affix on an item of item level 1–20. Drops from enemies up to level 20 and can be bought in the item's reroll window.",
+  "order": 95
+}

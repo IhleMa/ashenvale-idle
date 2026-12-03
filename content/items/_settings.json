@@ -83,7 +83,7 @@
       "group": "defense"
     },
     "defensePct": {
-      "label": "Defense",
+      "label": "increased Defense",
       "base": 0.03,
       "perLevel": 0.0012,
       "pct": true,
@@ -622,7 +622,14 @@
     "guaranteedFromRarity": "legendary"
   },
   "affixTiers": [
-    { "tier": 0, "minLevel": 60, "weight": 1.5, "min": 2.31, "max": 2.6, "exclusive": "ashen" },
+    {
+      "tier": 0,
+      "minLevel": 60,
+      "weight": 1.5,
+      "min": 2.31,
+      "max": 2.6,
+      "exclusive": "ashen"
+    },
     {
       "tier": 1,
       "minLevel": 52,
@@ -676,5 +683,40 @@
   "affixLimits": {
     "prefix": 3,
     "suffix": 3
+  },
+  "embers": {
+    "_about": "Ember rerolling: pick one affix on an item, pay embers, and it turns into a random affix of the same type (prefix/suffix) at a random tier allowed by the item level (never the Ashen-only T0). The player then keeps the old affix or takes the new one; the auto-reroller repeats until a wanted affix comes up or the embers run out. tiers: the ember an item needs, by item level (maxLevel). cost: embers per reroll. drops: per kill (chance for normal/elite, [min,max] for bosses), the ember of the kill's level. shop: gold per ember and how many embers a player can buy per day (all tiers together, resets with the daily quests).",
+    "tiers": [
+      {
+        "material": "ember_smouldering",
+        "maxLevel": 20,
+        "shopGold": 60
+      },
+      {
+        "material": "ember_burning",
+        "maxLevel": 40,
+        "shopGold": 600
+      },
+      {
+        "material": "ember_blazing",
+        "maxLevel": 60,
+        "shopGold": 4000
+      }
+    ],
+    "cost": 30,
+    "drops": {
+      "normal": 0.12,
+      "elite": 0.5,
+      "eliteCount": [
+        1,
+        3
+      ],
+      "boss": [
+        5,
+        12
+      ]
+    },
+    "shopDailyCap": 300,
+    "autoMaxTries": 20000
   }
 }

@@ -55,7 +55,7 @@ const z = ZONES.mirefen_marsh;
 const kills = [{ enemyId: z.boss, level: 12, boss: true }, ...Array.from({ length: 400 }, () => ({ enemyId: z.enemies[0], level: 12 }))];
 const r = computeRewards(kills, createRng(9), { zoneId: z.id });
 assert.ok(r.materials[z.material] >= 3 && r.materials[z.material] < 30, `got ${r.materials[z.material]}`);
-assert.deepEqual(computeRewards(kills, createRng(9), {}).materials, {}, 'no zone → no zone material');
+{ const m = computeRewards(kills, createRng(9), {}).materials; assert.ok(!m[z.material], 'no zone → no zone material'); assert.deepEqual(Object.keys(m).filter(k => !k.startsWith('ember_')), [], 'only embers without a zone'); }
 ok(`zone materials drop in their zone (boss 3–5, ~2% per kill): ${r.materials[z.material]} ${MATERIALS[z.material].name}`);
 
 // ---- town 6–10

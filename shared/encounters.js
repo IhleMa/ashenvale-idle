@@ -7,6 +7,7 @@ import { generateItem } from './data/items.js';
 import { DROP_CHANCE, generateUnique, generateSetItem } from './data/legendaries.js';
 import { rollGemDrop } from './gems.js';
 import { rollSigils } from './pinnacle.js';
+import { EMBER, emberTierFor } from './embers.js';
 
 export function zoneLevel(zone, heroLevel) {
   return Math.max(zone.levelRange[0], Math.min(zone.levelRange[1], heroLevel));
@@ -92,6 +93,15 @@ export function computeRewards(kills, rng, { rewardMult = 1, lootBoost = 0, loot
         if (k.boss) n = Array.isArray(MD.boss) ? rng.int(MD.boss[0], MD.boss[1]) : (MD.boss || 0);
         else if (rng() < (k.elite ? MD.elite ?? 0.25 : MD.normal ?? 0.02) * Math.min(2, rewardMult)) n = 1;
         if (n) materials[zone.material] = (materials[zone.material] || 0) + n;
+      }
+      // embers (affix rerolling) of the kill's level
+      const ED = EMBER().drops || {}, et = emberTierFor(k.level);
+      if (et) {
+        let n = 0;
+        if (k.boss) n = Array.isArray(ED.boss) ? rng.int(ED.boss[0], ED.boss[1]) : (ED.boss || 0);
+        else if (k.elite) { if (rng() < (ED.elite || 0) * Math.min(2, rewardMult)) n = Array.isArray(ED.eliteCount) ? rng.int(ED.eliteCount[0], ED.eliteCount[1]) : 1; }
+        else if (rng() < (ED.normal || 0) * Math.min(2, rewardMult)) n = 1;
+        if (n) materials[et.material] = (materials[et.material] || 0) + n;
       }
     }
   }

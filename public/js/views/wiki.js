@@ -1,5 +1,6 @@
 // Wiki: game mechanics, classes, abilities, skill trees, ascendancies, statuses, items, town, expeditions and
 // zones — built live from the content files, so it always matches the game (including admin overrides).
+import { EMBER } from '/shared/embers.js';
 import { PINNACLE_BOSSES } from '/shared/pinnacle.js';
 import { morphed } from '../morph.js';
 import { esc } from '../ui.js';
@@ -180,6 +181,10 @@ function itemsPage() {
       const common = a.weight >= 800 ? 'very common' : a.weight >= 400 ? 'common' : a.weight >= 250 ? 'uncommon' : a.weight >= 150 ? 'rare' : 'very rare';
       return `<tr><td><b>${esc(a.label)}</b>${a.description ? `<div class="muted small">${esc(a.description)}</div>` : ''}</td><td>${a.type}</td><td>${esc(a.name)}</td><td>${common} <span class="faint small">(${a.weight})</span></td><td class="small">${a.slots ? a.slots.map(x => esc(SLOTS[x]?.label || x)).join(', ') : 'all'}</td><td>${f(lo[0])}–${f(lo[1])}</td><td>${f(hi[0])}–${f(hi[1])}</td></tr>`;
     }).join('')}</table>
+    <h3>Ember rerolling</h3>
+    <p>Select an item and press <b>🔥 Reroll</b>: pick one affix and pay ${EMBER().cost} embers. It turns into a random affix of the <b>same type</b> (prefix or suffix, never one already on the item) at a random tier the item level allows — never the Ashen-only T0. You see the new roll and keep the current affix or take the new one. The <b>auto-reroller</b> rerolls until one of the affixes you ticked comes up (optionally at a minimum tier) and takes it, or until your embers run out. Unique and set items can't be rerolled.</p>
+    <table class="wiki-table"><tr><th>Ember</th><th>For item level</th><th>Gold price</th></tr>${EMBER().tiers.map((t, i, a) => `<tr><td>${esc(MATERIALS[t.material]?.name || t.material)}</td><td>${i ? a[i - 1].maxLevel + 1 : 1}–${t.maxLevel}</td><td>${t.shopGold}</td></tr>`).join('')}</table>
+    <p class="small muted">Enemies drop the ember of their level (bosses ${EMBER().drops?.boss?.join('–')}). Up to ${EMBER().shopDailyCap} embers a day can be bought for gold in the reroll window.</p>
     <h3>Gems</h3>
     <p>An item can have <b>one socket</b> (it drops with one more often on better rarities, and the Jeweler can drill one). A socketed <b>resonance gem</b> changes the affixes of its own item — one gem of each kind per item. Gems drop from enemies (bosses and rifts most often, better qualities from higher-level enemies) and the Jeweler cuts Chipped gems from Gem Fragments; ${GEM_CONFIG.fuseCount} gems fuse into one of the next quality.</p>
     <table class="wiki-table"><tr><th>Gem</th><th>Effect</th>${GEM_TIERS.slice(1).map(t => `<th>${esc(t.name)}</th>`).join('')}</tr>${GEM_IDS.map(k => `<tr><td><b>${esc(GEM_KINDS[k].name)}</b>${COMBAT_GEMS.has(GEM_KINDS[k].effect) ? '<div class="muted small">in combat</div>' : ''}</td><td class="small">${esc(gemText(k, 1)).replace(/\d+%/, 'X')}</td>${GEM_TIERS.slice(1).map((t, i) => { const v = gemValue(k, i + 1); return `<td>${GEM_KINDS[k].effect === 'keystone' ? v + ' tier' + (v > 1 ? 's' : '') : Math.round(v * 100) + '%'}</td>`; }).join('')}</tr>`).join('')}</table>

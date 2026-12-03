@@ -1,0 +1,8 @@
+{
+  "name": "Blazing Ember",
+  "glyph": "🔥",
+  "color": "#ffb02e",
+  "group": "ember",
+  "description": "Rerolls one affix on an item of item level 41–60. Drops from enemies of level 41 and above and can be bought in the item's reroll window.",
+  "order": 97
+}

@@ -1594,3 +1594,23 @@ html.standalone body { padding-bottom: env(safe-area-inset-bottom); padding-left
 /* the Ashen difficulty */
 select.diff-ashen { border-color: #ff6a3d; color: #ffb08a; box-shadow: 0 0 6px rgba(255, 106, 61, .45); }
 .tier-tag.t0 { background: linear-gradient(90deg, #ff6a3d, #ffd36a); color: #2a0f00; font-weight: 700; }
+
+/* ember rerolling */
+.ember-have { white-space: nowrap; }
+.ember-list { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; }
+.ember-row { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px; border: 1px solid transparent; cursor: pointer; }
+.ember-row .faint.small { width: 44px; }
+.ember-row.active { border-color: #ff8c2a; background: rgba(255, 140, 42, .08); }
+.ember-row.dim { opacity: .45; }
+.ember-affix .new, .ember-affix.new { color: #ffb02e; }
+.ember-choice { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; padding: 10px; border-radius: 8px; background: rgba(255, 140, 42, .08); border: 1px solid rgba(255, 140, 42, .4); }
+.ember-choice > .row { grid-column: 1 / -1; justify-content: flex-end; }
+.ember-arrow { font-size: 20px; color: #ff8c2a; }
+.ember-auto { margin-top: 12px; }
+.ember-auto summary { cursor: pointer; font-weight: 600; }
+.ember-targets { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 8px 0; }
+.ember-targets .chip-check { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; }
+.ember-shop { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .08); }
+.ember-row, .ember-targets .chip-check { justify-content: flex-start; }
+.ember-row input, .ember-targets input { width: auto; margin: 0; flex: none; }
+.ember-targets .chip-check { white-space: nowrap; padding: 2px 8px; border-radius: 12px; background: rgba(255, 255, 255, .04); }

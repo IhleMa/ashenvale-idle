@@ -19,6 +19,8 @@ import { describeNodeStats } from '/shared/data/skilltree.js';
 import { describeChanges } from '/shared/mutators.js';
 import { professionIcon } from '../assets.js';
 import { inventoryPanelHtml, bindInventory, isDragging, invTab } from './inventory.js';
+import { openEmbers } from './embers.js';
+import { rerollBlocker } from '/shared/embers.js';
 
 export const characterView = {
   id: 'character', label: 'Character', icon: '👤',
@@ -235,7 +237,7 @@ function openSlot(ch, slot) {
   const current = ch.equipment[slot];
   const options = p.inventory.filter(i => i.slot === slot).sort((a, b) => b.level - a.level);
   const m = modal(`<h2>${esc(SLOTS[slot].label)} — ${esc(ch.name)}</h2>
-    <h3>Equipped</h3>${current ? `<div class="item-choice">${itemIcon(current, 'md')}<div class="grow">${itemTooltipHtml(current)}</div><button class="btn small" data-unequip>Unequip</button></div>` : '<p class="muted">Nothing equipped.</p>'}
+    <h3>Equipped</h3>${current ? `<div class="item-choice">${itemIcon(current, 'md')}<div class="grow">${itemTooltipHtml(current)}</div><div class="col-btns">${rerollBlocker(current) ? '' : `<button class="btn small ghost" data-embers>🔥 Reroll${current.emberRoll ? ' (choose!)' : ''}</button>`}<button class="btn small" data-unequip>Unequip</button></div></div>` : '<p class="muted">Nothing equipped.</p>'}
     <h3 style="margin-top:16px">From inventory</h3>
     <div class="item-choice-list">${options.length ? options.map(i => {
       const ok = canEquip(i, ch);
@@ -248,6 +250,7 @@ function openSlot(ch, slot) {
   m.el.addEventListener('click', async e => {
     const eq = e.target.closest('[data-equip]');
     if (eq) { if (await run(act('equip', { charId: ch.id, itemUid: eq.dataset.equip })) !== undefined) m.close(); }
+    if (e.target.closest('[data-embers]')) { m.close(); openEmbers(current.uid, ch.id); return; }
     if (e.target.closest('[data-unequip]')) { if (await run(act('unequip', { charId: ch.id, slot })) !== undefined) m.close(); }
   });
 }

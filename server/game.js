@@ -21,6 +21,7 @@ import { adminActions } from './admin.js';
 import { Announcements } from './announcements.js';
 import { Suggestions, SUGGESTION_CATEGORIES } from './suggestions.js';
 import * as TL from './townLogic.js';
+import * as EL from './emberLogic.js';
 import * as XL from './expeditionLogic.js';
 import * as TU from './tutorialLogic.js';
 import { TUTORIAL, currentStep } from '../shared/tutorial.js';
@@ -434,6 +435,17 @@ export class Game {
     gem_socket(s, d) { return TL.socketGem(s.player, { itemUid: String(d.itemUid), charId: d.charId, index: d.index, gem: String(d.gem) }); },
     gem_unsocket(s, d) { return TL.unsocketGem(s.player, { itemUid: String(d.itemUid), charId: d.charId, index: d.index }); },
     gem_drill(s, d) { const r = TL.drillSocket(s.player, { itemUid: String(d.itemUid), charId: d.charId }); this.profToast(s, r.msg); this.questDone(s.player, Q.track(s.player, 'craft', 1)); return r; },
+
+    // ---- ember rerolling (affixes)
+    ember_reroll(s, d) { const r = EL.reroll(s.player, d); this.questDone(s.player, Q.track(s.player, 'craft', 1)); return r; },
+    ember_choose(s, d) { const r = EL.choose(s.player, { itemUid: d.itemUid, charId: d.charId, take: !!d.take }); if (r.took && r.charId) this.liveUpdateChar(s.player, r.charId); return r; },
+    ember_auto(s, d) {
+      const r = EL.auto(s.player, { itemUid: d.itemUid, charId: d.charId, index: d.index, stats: d.stats, maxTier: d.maxTier });
+      if (r.hit && r.charId) this.liveUpdateChar(s.player, r.charId);
+      this.questDone(s.player, Q.track(s.player, 'craft', 1));
+      return r;
+    },
+    ember_buy(s, d) { return EL.buy(s.player, { material: d.material, count: d.count }); },
 
     // ---- quests
     quest_claim(s, d) { return d.id === 'all' ? Q.claimAll(s.player) : Q.claim(s.player, { id: String(d.id) }); },
