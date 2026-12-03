@@ -94,7 +94,7 @@ export const characterView = {
             ${statRow('Physical Power', fmt(s.physPower))}
             ${statRow('Magic Power', fmt(s.magPower))}
             ${statRow('Healing Power', fmt(s.healPower))}
-            ${statRow('Defense', fmt(s.defense), 'Reduces physical damage (half effect vs. magic).')}
+            ${statRow('Defense', `${fmt(s.defense)} <span class="muted small">(${pct(armorReduction(s.defense, ch.level), 1)})</span>`, defenseTip(s.defense, ch.level))}
             ${statRow('Critical Chance', cappedPct(s.critChance, s.uncapped?.critChance), `Every hit (attacks and spells): weapon base ${pct(s.weaponCrit)} × (1 + ${pct(s.critInc, 0)} increased critical chance — ${pct(s.levelCrit || 0, 0)} from your class level, the rest from gear, skill tree and bonuses). Some abilities add base crit chance. Heals crit with half of it. ${capTip(CONFIG.combat.critCap, s.uncapped?.critChance)}`)}
             ${statRow('Critical Damage', pct(s.critDamage, 0))}
             ${statRow('Attack Speed', cappedPct(s.attackSpeed, s.uncapped?.attackSpeed, 0), `Weapon base ${pct(s.weaponSpeed ?? 1, 0)} × (1 + ${pct(s.speedInc || 0, 1)} increased attack speed — ${pct(s.levelSpeed || 0, 1)} from your class level, the rest from gear, skill tree and bonuses)${(s.speedMore ?? 1) !== 1 ? ` × ${pct(s.speedMore, 0)} (more)` : ''}. Sets the pace of basic attacks and the pause between abilities, for casters too; haste buffs and slows multiply on top in a fight. ${capTip(CONFIG.combat.attackSpeedCap, s.uncapped?.attackSpeed, 0)}`)}
@@ -195,6 +195,17 @@ function specialEffectsHtml(ch) {
     ${Object.entries(counts).map(([sid, n]) => `<div class="small"><span class="set-name">${esc(SETS[sid].name)} (${n}/${Object.keys(SETS[sid].pieces).length})</span>
       ${Object.entries(SETS[sid].bonuses).map(([need, b]) => `<div class="set-bonus ${n >= Number(need) ? 'on' : ''}">(${need}) ${esc(b.description)}</div>`).join('')}</div>`).join('')}
   </div>`;
+}
+
+// damage reduction from defense — the same formula as in combat (it depends on the attacker's level)
+const armorReduction = (def, attackerLevel, magic = false) => {
+  const d = def * (magic ? CONFIG.combat.magicArmorFactor : 1);
+  return Math.min(CONFIG.combat.armorCap, d / (d + CONFIG.combat.armorK + 12 * attackerLevel));
+};
+function defenseTip(def, level) {
+  const row = lv => `Lv ${lv} enemies: ${pct(armorReduction(def, lv), 1)} less physical, ${pct(armorReduction(def, lv, true), 1)} less magic damage.`;
+  const lvls = [...new Set([level, CONFIG.levelCap])];
+  return `Reduces the damage you take — physical fully, magic with half of your defense. Stronger enemies (higher level) get through more. ${lvls.map(row).join(' ')} Cap: ${pct(CONFIG.combat.armorCap, 0)}.`;
 }
 
 function statRow(label, value, tip) {

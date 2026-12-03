@@ -1,6 +1,19 @@
 {
   "entries": [
     {
+      "id": "2026-12-03",
+      "date": "2026-12-03",
+      "title": "Defense in percent",
+      "sections": [
+        {
+          "heading": "Interface",
+          "items": [
+            "Character stats: Defense shows its damage reduction in percent next to the value (against enemies of your level). Hovering it shows the physical and magic reduction against enemies of your level and of level 60."
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-12-01",
       "date": "2026-12-01",
       "title": "Increased and more damage, the Ashen difficulty",
