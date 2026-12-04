@@ -198,6 +198,46 @@
             "user_editable": true,
             "rules": "nullable|integer|between:1,65535",
             "field_type": "text"
+        },
+        {
+            "name": "Test Server",
+            "description": "true = this installation is the TEST server (yellow banner, only admins can log in, no registration). Use Branch dev for it. Leave false on the live server.",
+            "env_variable": "TEST_SERVER",
+            "default_value": "false",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|in:true,false",
+            "field_type": "text"
+        },
+        {
+            "name": "Test Access",
+            "description": "Test server only: admins = only admins can log in (default), all = every copied account can log in (e.g. for trusted testers).",
+            "env_variable": "TEST_ACCESS",
+            "default_value": "admins",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "required|string|in:admins,all",
+            "field_type": "text"
+        },
+        {
+            "name": "Live Server URL",
+            "description": "Test server only: address of the live server, e.g. https://game.example.com:8080 — the console command sync-live copies its database from there.",
+            "env_variable": "LIVE_URL",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
+        },
+        {
+            "name": "Sync Key",
+            "description": "Shared secret (16+ random characters), the SAME value on the live and the test server. On the live server it allows the test server to download a copy of the database; leave empty if you have no test server.",
+            "env_variable": "SYNC_KEY",
+            "default_value": "",
+            "user_viewable": true,
+            "user_editable": true,
+            "rules": "nullable|string|max:255",
+            "field_type": "text"
         }
     ]
 }

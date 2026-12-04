@@ -19,6 +19,7 @@ import { createListener } from './listener.js';
 import { Settings } from './settings.js';
 import { AdminManager, isBanned } from './admin.js';
 import { execFile } from 'node:child_process';
+import { IS_TEST, testInfo, mayEnter, serveSnapshot, syncFromLive, applyPendingSnapshot } from './testServer.js';
 import { createAccount, verifyLogin, issueToken, accountFromToken, revokeToken, RateLimiter } from './auth.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -35,6 +36,8 @@ const TRUST_PROXY = process.env.TRUST_PROXY === 'true';
 
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 let store;
+if (IS_TEST) log('*** TEST SERVER *** (TEST_SERVER=true) — only for trying updates; "sync-live" copies the live players here.');
+try { applyPendingSnapshot(DATA_DIR, log); } catch (e) { log('Could not switch to the live copy:', e.message); }
 try { store = new Store(DATA_DIR, { log }); } catch (e) { log('Could not open the database:', e.message); process.exit(1); }
 // a wipe scheduled with the console command "wipe" happens now, before anything is loaded (with a backup first)
 {
@@ -47,6 +50,7 @@ try { store = new Store(DATA_DIR, { log }); } catch (e) { log('Could not open th
 }
 const assets = new AssetIndex(ASSETS_DIR);
 const settings = new Settings(store, { registrationOpen: ALLOW_REGISTRATION });
+const registrationOpen = () => !IS_TEST && settings.get('registrationOpen'); // the test server only has the copied live accounts
 const admins = new AdminManager(store, process.env.ADMIN_USERS || '');
 // ---- game content: validate before anything uses it
 {
@@ -170,6 +174,8 @@ async function handleRequest(req, res) {
   const p = url.pathname;
   try {
     if (p === '/api/health') return json(res, 200, { ok: true, online: game.sessions.size });
+    if (p === '/api/server-info') return json(res, 200, { ...testInfo(), registration: registrationOpen() });
+    if (p === '/api/sync/snapshot' && req.method === 'GET') return serveSnapshot(req, res, { store, log });
     if (p === '/api/assets') return json(res, 200, { assets: assets.get() });
     // game content (content/*.json + overrides) — the browser loads the same data the server uses
     if (p === '/api/content') {
@@ -183,7 +189,7 @@ async function handleRequest(req, res) {
     if (p === '/sw.js') return sendText(res, MIME['.js'], serviceWorkerSource(), { 'Service-Worker-Allowed': '/' });
     if (p === '/api/register' && req.method === 'POST') {
       if (!authLimiter.allow(clientIp(req))) return json(res, 429, { error: 'Too many attempts, try again in a minute' });
-      if (!settings.get('registrationOpen')) return json(res, 403, { error: 'Registration is currently closed on this server' });
+      if (!registrationOpen()) return json(res, 403, { error: IS_TEST ? 'This is the test server — log in with your live account (copied with "sync-live")' : 'Registration is currently closed on this server' });
       const body = await readBody(req);
       try {
         const acc = createAccount(store, body.username, body.password);
@@ -197,6 +203,7 @@ async function handleRequest(req, res) {
       const body = await readBody(req);
       try {
         const acc = verifyLogin(store, body.username, body.password);
+        if (!mayEnter(acc, admins)) return json(res, 403, { error: 'This is the test server — only admins can log in here' });
         if (isBanned(acc)) return json(res, 403, { error: `This account is banned${acc.banned.until ? ` until ${new Date(acc.banned.until).toUTCString()}` : ''}: ${acc.banned.reason}` });
         const token = issueToken(store, acc);
         store.flush();
@@ -242,7 +249,7 @@ function handleUpgrade(req, socket, head) {
   const impTok = url.searchParams.get('imp');
   const found = impTok ? game.impersonation(impTok) : null;
   const account = impTok ? found?.account : accountFromToken(store, url.searchParams.get('token'));
-  if (!account || (!impTok && isBanned(account))) { socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n'); return socket.destroy(); }
+  if (!account || (!impTok && (isBanned(account) || !mayEnter(account, admins)))) { socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n'); return socket.destroy(); }
   wss.handleUpgrade(req, socket, head, ws => {
     let session;
     try { session = game.connect(ws, account, found?.imp || null); } catch (e) { log('connect failed:', e.message); return ws.close(4002, 'Could not open the account'); }
@@ -356,7 +363,8 @@ async function runUpdate() {
 }
 
 const COMMANDS = {
-  help: () => log('Commands: update | reload-clients | players | say <message> | assets [list|<section>] | admin add|remove|list <name> | bots [add <n> [type] | remove <name|all> | on | off] | content [reload] | tls [renew] | backup | db | wipe | stop'),
+  help: () => log(`Commands: update | reload-clients | players | say <message> | assets [list|<section>] | admin add|remove|list <name> | bots [add <n> [type] | remove <name|all> | on | off] | content [reload] | tls [renew] | backup | db | wipe | stop${IS_TEST ? ' | sync-live' : ''}`),
+  'sync-live': () => syncFromLive({ dataDir: DATA_DIR, log }),
   content: async args => {
     // "content" checks the files on disk; "content reload" also switches the running server to them
     try {

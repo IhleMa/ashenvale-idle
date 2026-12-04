@@ -67,6 +67,14 @@
             "Character stats: your resource (Mana, Rage, Energy, …) now shows its actual generation per second, with increased resource regeneration from gear, gems and the skill tree and, for classes that gain it from basic attacks, the amount from attacks at your attack speed. Hover it for the breakdown.",
             "Party tab: drag a character to change its position, like the battle order in Multiplayer (▲ / ▼ still work)."
           ]
+        },
+        {
+          "heading": "Test server",
+          "items": [
+            "Admins can run a second server (TEST_SERVER=true, on the dev branch) to try updates on a copy of the live players before everyone gets them. The console command sync-live copies the live database over (the live server is only read). See README → Test server.",
+            "The test server shows a yellow TEST SERVER stripe on every page, has registration closed and only lets admins log in (TEST_ACCESS=all lets every copied account in).",
+            "The login screen hides the \"Create account\" tab while registration is closed."
+          ]
         }
       ]
     },

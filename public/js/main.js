@@ -448,4 +448,15 @@ loadAssets().then(() => {
   // views that were rendered before artwork loaded get refreshed
   if (current) requestRender();
 });
+// the test server (TEST_SERVER=true) marks every page so nobody mistakes it for the live game
+fetch('/api/server-info', { cache: 'no-store' }).then(r => r.json()).then(info => {
+  if (!info.registration) document.querySelector('.auth-tabs')?.remove(); // only "Log in" is left
+  if (!info.testServer) return;
+  const el = document.createElement('div');
+  el.id = 'test-banner';
+  el.innerHTML = `🧪 <b>TEST SERVER</b> — a copy of the live game for trying updates. Nothing here affects the live server.`;
+  document.body.prepend(el);
+  document.body.classList.add('has-test-banner');
+  document.title = `[TEST] ${document.title}`;
+}).catch(() => {});
 if (getToken() || getImp()) startGame(); else showAuth();
