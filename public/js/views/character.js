@@ -100,7 +100,7 @@ export const characterView = {
             ${statRow('Critical Chance', cappedPct(s.critChance, s.uncapped?.critChance), `Every hit (attacks and spells): weapon base ${pct(s.weaponCrit)} × (1 + ${pct(s.critInc, 0)} increased critical chance — ${pct(s.levelCrit || 0, 0)} from your class level, the rest from gear, skill tree and bonuses). Some abilities add base crit chance. Heals crit with half of it. ${capTip(CONFIG.combat.critCap, s.uncapped?.critChance)}`)}
             ${statRow('Critical Damage', pct(s.critDamage, 0))}
             ${statRow('Attack Speed', cappedPct(s.attackSpeed, s.uncapped?.attackSpeed, 0), `Weapon base ${pct(s.weaponSpeed ?? 1, 0)} × (1 + ${pct(s.speedInc || 0, 1)} increased attack speed — ${pct(s.levelSpeed || 0, 1)} from your class level, the rest from gear, skill tree and bonuses)${(s.speedMore ?? 1) !== 1 ? ` × ${pct(s.speedMore, 0)} (more)` : ''}. Sets the pace of basic attacks and the pause between abilities, for casters too; haste buffs and slows multiply on top in a fight. ${capTip(CONFIG.combat.attackSpeedCap, s.uncapped?.attackSpeed, 0)}`)}
-            ${statRow(cls.resource.name, `${s.resourceMax} (+${cls.resource.regen}/s)`)}
+            ${resourceRow(cls.resource, s)}
           </div>
         </section>
 
@@ -204,6 +204,26 @@ const armorReduction = (def, attackerLevel, magic = false) => {
   const d = def * (magic ? CONFIG.combat.magicArmorFactor : 1);
   return Math.min(CONFIG.combat.armorCap, d / (d + CONFIG.combat.armorK + 12 * attackerLevel));
 };
+// the class resource with its actual regeneration (gear, gems, skill tree), and every other way it is gained
+function resourceRow(r, s) {
+  const inc = s.resourceRegenPct || 0;
+  const regen = (r.regen || 0) * Math.max(0, 1 + inc);
+  const n = v => (Math.round(v * 10) / 10).toLocaleString('en');
+  const lines = [`${r.name}: up to ${s.resourceMax}, fights start at ${r.start ?? 0}.`];
+  if (r.regen) lines.push(`Regeneration ${n(regen)}/s: base ${n(r.regen)}/s × (1 + ${pct(inc, 0)} increased resource regeneration from gear, gems and the skill tree).`);
+  else lines.push('No passive regeneration.');
+  const perAttack = (CONFIG.combat.baseAttackInterval || 2) / Math.max(0.2, s.attackSpeed || 1);
+  if (r.onHit) lines.push(`+${r.onHit} per basic attack (≈ ${n(r.onHit / perAttack)}/s at your attack speed).`);
+  if (r.onAlternate) lines.push(`+${r.onAlternate} when an ability uses the other blade's charge (alternating Edge and Arcana).`);
+  if (r.onDamaged) lines.push(`+${r.onDamaged} when you take damage.`);
+  if (r.perHitTaken) lines.push(`+${r.perHitTaken} per hit taken from enemies.`);
+  if (r.fromDamage) lines.push(`+${r.fromDamage} per 1% of your health lost to enemies.`);
+  lines.push('Buffs and ability effects in a fight add more on top.');
+  const total = regen + (r.onHit ? r.onHit / perAttack : 0); // passive regeneration + basic attacks
+  if (r.onHit) lines.splice(1, 0, `About ${n(total)}/s in total from regeneration and basic attacks.`);
+  return statRow(r.name, `${s.resourceMax} <span class="muted small">(${total ? `+${n(total)}/s` : 'no regen'})</span>`, lines.join(' '));
+}
+
 function defenseTip(def, level) {
   const row = lv => `Lv ${lv} enemies: ${pct(armorReduction(def, lv), 1)} less physical, ${pct(armorReduction(def, lv, true), 1)} less magic damage.`;
   const lvls = [...new Set([level, CONFIG.levelCap])];
