@@ -685,7 +685,7 @@
     "suffix": 3
   },
   "embers": {
-    "_about": "Ember rerolling: pick one affix on an item, pay embers, and it turns into a random affix of the same type (prefix/suffix) at a random tier allowed by the item level (never the Ashen-only T0). The player then keeps the old affix or takes the new one; the auto-reroller repeats until a wanted affix comes up or the embers run out. tiers: the ember an item needs, by item level (maxLevel). cost: embers per reroll. drops: per kill (chance for normal/elite, [min,max] for bosses), the ember of the kill's level. shop: gold per ember and how many embers a player can buy per day (all tiers together, resets with the daily quests).",
+    "_about": "Ember rerolling: pick one affix on an item, pay embers, and it turns into a random affix of the same type (prefix/suffix) at a random tier allowed by the item level (never the Ashen-only T0). The player then keeps the old affix or takes the new one; the auto-reroller repeats until a wanted affix comes up or the embers run out. tiers: the ember an item needs, by item level (maxLevel). cost: embers per reroll. drops: per kill (chance for normal/elite, [min,max] for bosses), the ember of the kill's level. shop: gold per ember and how many embers a player can buy per day (all tiers together, resets with the daily quests). salvage: embers (of the item's level) from salvaging an item, by rarity, × the Salvage Yard bonus.",
     "tiers": [
       {
         "material": "ember_smouldering",
@@ -729,6 +729,14 @@
         20,
         60
       ]
+    },
+    "salvage": {
+      "common": 0,
+      "uncommon": 1,
+      "rare": 2,
+      "epic": 4,
+      "legendary": 8,
+      "mythic": 15
     }
   }
 }

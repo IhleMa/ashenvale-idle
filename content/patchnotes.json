@@ -19,7 +19,8 @@
           "items": [
             "The reroll window is reworked: three tabs (Reroll, Auto-reroll, Buy embers) with dropdowns. Reroll shows the current affix next to what it can become, and a new roll side by side with the current one.",
             "Auto-reroll: pick the wanted affixes from a dropdown (they show as removable tags) and a minimum tier; it shows the chance per reroll, the average cost and how likely your embers are to hit.",
-            "Buy embers: choose the ember kind and amount; a bar shows how much of today's 300 you have bought and when it resets."
+            "Buy embers: choose the ember kind and amount; a bar shows how much of today's 300 you have bought and when it resets.",
+            "Salvaging items now also gives embers of the item's level: Uncommon 1, Rare 2, Epic 4, Legendary 8, Mythic 15 (more with a higher Salvage Yard). The salvage preview shows them."
           ]
         },
         {

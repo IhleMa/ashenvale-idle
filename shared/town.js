@@ -4,6 +4,7 @@ import { AFFIXES, ITEM_BASES, itemStats } from './data/items.js';
 import { CONTENT } from './content.js';
 import { ZONES } from './data/zones.js';
 import { unlockHeroLevel } from './unlocks.js';
+import { EMBER, emberTierFor } from './embers.js';
 import {
   BUILDINGS, BUILD_TIME, INN_ROSTER, INN_OFFERS, SALVAGE_BONUS,
   CRAFT_LEVEL_CAP, ITEM_MATERIAL, MATERIAL_OF_TYPE, QUALITIES, ELIXIRS, ELIXIR_BASE_MINUTES, enchantPower,
@@ -88,6 +89,9 @@ export function salvageYield(item, salvageLevel = 1, enchanterBonus = false) {
   }
   const vc = S.voidCrystal;
   if (r >= rarityIndex(vc.fromRarity)) add(vc.material, (r >= rarityIndex('mythic') ? vc.mythicAmount : vc.amount) * Math.max(1, arcane * vc.arcaneFactor));
+  // embers of the item's level (content/items/_settings.json embers.salvage, by rarity)
+  const et = emberTierFor(item.level), en = EMBER().salvage?.[item.rarity] || 0;
+  if (et && en) add(et.material, en * bonus);
   return out;
 }
 
