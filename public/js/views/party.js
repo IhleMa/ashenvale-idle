@@ -22,6 +22,7 @@ function busyLabel(p, c) {
 }
 
 let editingIndex = null;
+let dragId = null; // the party member being dragged
 
 export const partyView = {
   id: 'party', label: 'Party', icon: '⚑',
@@ -52,6 +53,40 @@ export const partyView = {
         await run(act('set_party', { index: idx, members }));
       }
     });
+    // member order: drag a character to a new position (like the battle order in Multiplayer), or use ▲ / ▼
+    const saveOrder = order => run(act('set_party', { index: editingIndex ?? state.player.activeParty, members: order }));
+    const ids = () => [...root.querySelectorAll('[data-member-id]')].map(el => el.dataset.memberId);
+    const clearMarks = () => root.querySelectorAll('.party-member').forEach(r => r.classList.remove('dragging', 'drop-before', 'drop-after'));
+    root.addEventListener('dragstart', e => {
+      const row = e.target.closest('[data-member-id][draggable="true"]');
+      if (!row || e.target.closest('select, button')) return;
+      dragId = row.dataset.memberId;
+      row.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', dragId);
+    });
+    root.addEventListener('dragend', () => { dragId = null; clearMarks(); });
+    root.addEventListener('dragover', e => {
+      const row = e.target.closest('[data-member-id]');
+      if (!dragId || !row) return;
+      e.preventDefault();
+      const after = e.clientY > row.getBoundingClientRect().top + row.offsetHeight / 2;
+      root.querySelectorAll('.party-member').forEach(r => r.classList.remove('drop-before', 'drop-after'));
+      if (row.dataset.memberId !== dragId) row.classList.add(after ? 'drop-after' : 'drop-before');
+    });
+    root.addEventListener('drop', e => {
+      const row = e.target.closest('[data-member-id]');
+      if (!dragId || !row) return;
+      e.preventDefault();
+      const after = row.classList.contains('drop-after');
+      const list = ids().filter(k => k !== dragId);
+      const at = list.indexOf(row.dataset.memberId);
+      const moved = dragId;
+      dragId = null; clearMarks();
+      if (at < 0 || row.dataset.memberId === moved) return;
+      list.splice(after ? at + 1 : at, 0, moved);
+      saveOrder(list);
+    });
     root.addEventListener('change', async e => {
       if (e.target.matches('[data-role-for]')) await run(act('set_role', { charId: e.target.dataset.roleFor, role: e.target.value }));
     });
@@ -74,10 +109,10 @@ export const partyView = {
           <div class="panel-head"><h3>${esc(party.name)} <button class="icon-btn small" data-rename title="Rename">✎</button></h3>
             ${idx === p.activeParty ? '<span class="tag live">Active — fighting now</span>' : `<button class="btn primary small" data-activate>Make active</button>`}</div>
           ${(() => { const sl = syncL; return sl ? `<div class="sync-note">⇩ <b>Level sync:</b> your hero is ascending, so everyone in this party fights at <b>level ${sl}</b> (hero level + ${CONFIG.ascension.levelSync.levelGap}). Higher characters use the stats, skill-tree points and scaled-down gear of that level until the hero reaches level ${CONFIG.levelCap} again.</div>` : ''; })()}
-          <p class="muted small">Position matters: characters at the front draw more attention from enemies at the start of each fight. Put your tank first. Changes apply from the next fight.</p>
+          <p class="muted small">Position matters: characters at the front draw more attention from enemies at the start of each fight. Put your tank first — drag a character to move it. Changes apply from the next fight.</p>
           <div class="party-slots">
-            ${members.map((c, i) => `<div class="party-member">
-              <span class="pos">${i + 1}</span>
+            ${members.map((c, i) => `<div class="party-member ${members.length > 1 ? 'can-drag' : ''}" data-member-id="${c.id}" ${members.length > 1 ? 'draggable="true"' : ''}>
+              <span class="pos">${i + 1}</span>${members.length > 1 ? `<span class="pos-grip" aria-hidden="true" ${tipAttr('Drag to change the position')}>⠿</span>` : ''}
               ${portrait(c, 'md')}
               <div class="grow">
                 <b>${c.isMain ? '<span class="hero-star">★</span> ' + heroNameHtml(c.name, state.player.name) : esc(c.name)}</b> <span class="muted small">Lv ${c.level}${fighting[i] !== c ? ` <span class="sync-tag">⇩ fights at ${fighting[i].level}</span>` : ''} · ${esc(charTitle(c))}</span>

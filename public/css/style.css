@@ -1614,6 +1614,11 @@ html.standalone body { padding-bottom: env(safe-area-inset-bottom); padding-left
 .pos-row.drop-after { box-shadow: inset 0 -2px 0 var(--accent, #e8913a); }
 .pos-no { width: 20px; text-align: center; font-weight: 700; color: var(--accent, #e8913a); }
 .pos-grip { color: var(--muted, #888); }
+.party-member.can-drag { cursor: grab; }
+.party-member.can-drag select, .party-member.can-drag button { cursor: pointer; }
+.party-member.dragging { opacity: .45; }
+.party-member.drop-before { box-shadow: inset 0 3px 0 var(--accent, #e8913a); }
+.party-member.drop-after { box-shadow: inset 0 -3px 0 var(--accent, #e8913a); }
 
 /* an admin looking at a player's account */
 #imp-banner { position: sticky; top: 0; z-index: 1000; padding: 6px 12px; text-align: center; font-size: 13px; color: #fff; display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
