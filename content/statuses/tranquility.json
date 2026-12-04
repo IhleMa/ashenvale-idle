@@ -3,5 +3,6 @@
   "type": "buff",
   "tick": "heal",
   "description": "Restores a lot of health every second.",
-  "order": 940
+  "order": 940,
+  "overhealShield": 0.15
 }

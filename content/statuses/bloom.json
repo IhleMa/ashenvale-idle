@@ -1,0 +1,10 @@
+{
+  "name": "Bloom",
+  "type": "buff",
+  "maxStacks": 8,
+  "mods": {
+    "healingDonePct": 0.05
+  },
+  "description": "Every heal the druid casts adds a stack: 5% more healing per stack (up to 8 stacks, +40%). Fades 10 seconds after the last heal.",
+  "order": 905
+}

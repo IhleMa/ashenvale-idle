@@ -3,7 +3,7 @@
   "classId": "druid",
   "unlockLevel": 1,
   "type": "heal",
-  "description": "Heals an ally for 50% healing power every second for 8 seconds (any form).",
+  "description": "Heals an ally for 50% healing power every second for 8 seconds.",
   "cost": 12,
   "cooldown": 2,
   "target": "ally",
@@ -14,6 +14,12 @@
       "duration": 8,
       "stat": "healPower",
       "power": 0.5
+    },
+    {
+      "kind": "status",
+      "status": "bloom",
+      "duration": 10,
+      "self": true
     }
   ],
   "defaultRule": {

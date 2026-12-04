@@ -100,6 +100,11 @@ export function migratePlayer(p) {
       if (!ch.isMain) autoDevelop(ch);
     }
     syncTree(ch);
+    // Druid rework (forms removed, Swiftmend): companions on auto-develop get the new default loadout once
+    if (ch.classId === 'druid' && !ch.druidV2) {
+      ch.druidV2 = true;
+      if (!ch.isMain && p.settings?.autoDevelopRecruits !== false) ch.loadout = autoLoadout(ch);
+    }
     // v0.3: companions on auto-develop get their loadout rebuilt by priority, so abilities learned
     // after the loadout filled up (e.g. Volley) are equipped and sensibly ordered
     if (!ch.loadoutV2) {

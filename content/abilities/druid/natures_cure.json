@@ -3,7 +3,7 @@
   "classId": "druid",
   "unlockLevel": 7,
   "type": "utility",
-  "description": "Removes up to 2 harmful effects from an ally and heals them for 60% healing power (any form).",
+  "description": "Removes up to 2 harmful effects from an ally and heals them for 60% healing power.",
   "cost": 12,
   "cooldown": 6,
   "target": "ally",
@@ -16,6 +16,12 @@
       "kind": "heal",
       "stat": "healPower",
       "power": 0.6
+    },
+    {
+      "kind": "status",
+      "status": "bloom",
+      "duration": 10,
+      "self": true
     }
   ],
   "defaultRule": {
@@ -35,6 +41,6 @@
       }
     ]
   },
-  "priority": 50,
+  "priority": 73,
   "order": 206
 }

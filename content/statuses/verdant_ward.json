@@ -1,0 +1,7 @@
+{
+  "name": "Verdant Ward",
+  "type": "buff",
+  "absorb": true,
+  "description": "Healing over time that overflowed a full-health ally, stored as a shield (up to 15% of maximum health).",
+  "order": 171
+}

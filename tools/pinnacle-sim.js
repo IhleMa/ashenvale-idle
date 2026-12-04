@@ -43,7 +43,7 @@ export function buildChar(spec, i, level = PINNACLE.level) {
 export const COMPS = {
   twin_wardens: { right: ['warrior', 'cleric', 'mage', 'rogue'], wrong: ['warrior', 'cleric', 'rogue', 'ranger'] },
   mother_of_plagues: { right: ['warrior', 'cleric', 'mage', 'druid:natures_cure'], chrono: ['warrior', 'cleric', 'mage', 'chronomancer:rewind'], wrong: ['warrior', 'cleric', 'mage', 'rogue'] },
-  iron_tyrant: { right: ['warrior:taunt', 'sentinel', 'cleric', 'mage'], bear: ['warrior:taunt', 'druid:bear_form', 'cleric', 'mage'], wrong: ['warrior:taunt', 'cleric', 'mage', 'rogue'] },
+  iron_tyrant: { right: ['warrior:taunt', 'sentinel', 'cleric', 'mage'], bear: ['warrior:taunt', 'druid@ursine_guardian', 'cleric', 'mage'], wrong: ['warrior:taunt', 'cleric', 'mage', 'rogue'] },
   silent_choir: { right: ['warrior:pummel', 'cleric', 'rogue:kick', 'spellblade:counterspell'], one: ['warrior:pummel', 'cleric', 'mage', 'ranger'], wrong: ['sentinel', 'cleric', 'mage', 'ranger'] },
   hollow_king: { right: ['warrior', 'cleric', 'mage@cryomancer', 'spellblade'], wrong: ['warrior', 'cleric', 'warlock', 'mage@pyromancer'], single: ['warrior', 'cleric', 'ranger', 'rogue'] },
 };

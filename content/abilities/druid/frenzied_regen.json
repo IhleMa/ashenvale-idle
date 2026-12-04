@@ -4,11 +4,10 @@
   "subclass": "ursine_guardian",
   "unlockLevel": 1,
   "type": "heal",
-  "description": "Bear form only: restores 5% of maximum health every second for 6 seconds.",
+  "description": "Restores 5% of maximum health every second for 6 seconds.",
   "cost": 20,
   "cooldown": 20,
   "target": "self",
-  "requiresStatus": "bear_form",
   "effects": [
     {
       "kind": "status",

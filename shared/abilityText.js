@@ -109,6 +109,7 @@ export function effText(eff, classId, opts = {}) {
     case 'consume_dots': return `removes ${eff.own ? 'its own' : 'all'} damage over time on the target and deals ${pw(eff.power, eff.stat)} for every second they had left${eff.mark ? `; ×${eff.markMult} on targets with ${statusLink(eff.mark)}${eff.markExecute ? `, which also kills non-bosses below ${pct(eff.markExecute)} health` : ''}` : ''}${eff.splash ? `; ${pct(eff.splash)} of it splashes to other enemies` : ''}${eff.refundPerStack ? `; refunds ${eff.refundPerStack} ${resourceName(classId)} per stack` : ''}`;
     case 'spread_dots': return 'copies its own damage over time effects from the target to every other enemy';
     case 'self_damage': return `costs ${pct(eff.pct)} of current health (never lethal)${eff.refundOver ? `, which comes back as healing over ${eff.refundOver} s` : ''}`;
+    case 'consume_hot': return `heals ${pw(eff.power, eff.stat)}; consumes one of your heals over time on the target and adds all of its remaining healing${eff.bonus ? `, ${pct(eff.bonus)} stronger` : ''}`;
     case 'revive': return `brings a fallen ally back with ${pct(eff.pct)} health`;
     case 'rewind': return `sets health back to what it was ${sec(eff.seconds)} ago (only if that was more)`;
     case 'echo': return `deals ${pct(eff.power)} of the health the target lost in the last ${sec(eff.seconds)} again`;

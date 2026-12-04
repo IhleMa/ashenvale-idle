@@ -4,14 +4,18 @@
   "glyph": "✶",
   "color": "#c8a23c",
   "title": "Shadow of the Wild",
-  "description": "Lives in Cat form: bleeds and brutal finishers.",
+  "description": "A feral damage dealer: faster claws, bleeds and brutal finishers.",
   "bonus": {
-    "critDamage": 0.2
+    "critDamage": 0.2,
+    "attackSpeed": 0.15
   },
   "branches": [
     {
       "name": "Feral Stalker",
-      "attrs": ["crit", "str"],
+      "attrs": [
+        "crit",
+        "str"
+      ],
       "abilities": {
         "2": "ferocious_bite",
         "5": "pounce"

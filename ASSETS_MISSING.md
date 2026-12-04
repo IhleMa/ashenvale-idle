@@ -1,13 +1,13 @@
 # Missing assets
 
-**604 of 604** images still missing (492 recommended, 112 optional).
+**602 of 602** images still missing (490 recommended, 112 optional).
 Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, sizes and naming rules. Drop files into `public/assets/<folder>/`
 (any of .png, .webp, .jpg, .jpeg, .gif, .svg, .avif).
 
 | Section | Missing |
 |---|---|
 | [Class icons](#class-icons) | 13 |
-| [Abilities](#abilities) | 176 |
+| [Abilities](#abilities) | 174 |
 | [Minions (Summoner)](#minions-summoner) | 6 |
 | [Item bases](#item-bases) | 26 |
 | [Enemies & bosses](#enemies--bosses) | 62 |
@@ -59,6 +59,7 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 - [ ] `abilities/rejuvenation.png` — Rejuvenation (Druid)
 - [ ] `abilities/shield_slam.png` — Shield Slam (Sentinel)
 - [ ] `abilities/temporal_bolt.png` — Temporal Bolt (Chronomancer)
+- [ ] `abilities/swiftmend.png` — Swiftmend (Druid)
 - [ ] `abilities/time_lock.png` — Time Lock (Chronomancer)
 - [ ] `abilities/blight.png` — Blight (Warlock)
 - [ ] `abilities/bulwark.png` — Bulwark (Sentinel)
@@ -68,10 +69,8 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 - [ ] `abilities/spark.png` — Spark (Spellblade)
 - [ ] `abilities/summon_imp.png` — Summon Imps (Summoner)
 - [ ] `abilities/taunt.png` — Taunt (Warrior)
-- [ ] `abilities/tree_form.png` — Tree Form (Druid)
 - [ ] `abilities/counterspell.png` — Counterspell (Spellblade)
 - [ ] `abilities/agony.png` — Agony (Warlock)
-- [ ] `abilities/bear_form.png` — Bear Form (Druid)
 - [ ] `abilities/bone_golem.png` — Bone Golem (Summoner)
 - [ ] `abilities/high_note.png` — High Note (Bard)
 - [ ] `abilities/poison_flask.png` — Poison Flask (Alchemist)
@@ -82,7 +81,6 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 - [ ] `abilities/accelerate.png` — Accelerate (Chronomancer)
 - [ ] `abilities/acid_flask.png` — Acid Flask (Alchemist)
 - [ ] `abilities/aegis.png` — Aegis (Sentinel)
-- [ ] `abilities/cat_form.png` — Cat Form (Druid)
 - [ ] `abilities/cleave.png` — Cleave (Warrior)
 - [ ] `abilities/finale.png` — Finale (Bard)
 - [ ] `abilities/flame_lash.png` — Flame Lash (Spellblade)
@@ -351,6 +349,7 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 - [ ] `statuses/battle_cry.png` — Battle Cry (buff)
 - [ ] `statuses/renew.png` — Renew (buff)
 - [ ] `statuses/barrier.png` — Barrier (buff)
+- [ ] `statuses/verdant_ward.png` — Verdant Ward (buff)
 - [ ] `statuses/blessing.png` — Blessing (buff)
 - [ ] `statuses/evasion.png` — Evasion (buff)
 - [ ] `statuses/rapid_fire.png` — Rapid Fire (buff)
@@ -380,20 +379,18 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 - [ ] `statuses/shadow_pact.png` — Dark Pact (buff)
 - [ ] `statuses/plague_swarm.png` — Plague Swarm (debuff)
 - [ ] `statuses/deaths_door.png` — Death's Door (debuff)
+- [ ] `statuses/bloom.png` — Bloom (buff)
 - [ ] `statuses/bulwark.png` — Bulwark (buff)
 - [ ] `statuses/edge_charge.png` — Edge (buff)
 - [ ] `statuses/fire_mark.png` — Fire Mark (debuff)
 - [ ] `statuses/slowed_time.png` — Slowed Time (debuff)
 - [ ] `statuses/song_of_valor.png` — Song of Valor (buff)
-- [ ] `statuses/tree_form.png` — Tree Form (buff)
 - [ ] `statuses/arcana_charge.png` — Arcana (buff)
-- [ ] `statuses/bear_form.png` — Bear Form (buff)
 - [ ] `statuses/bulwark_greater.png` — Unyielding Bulwark (buff)
 - [ ] `statuses/napalm_mark.png` — Napalm (debuff)
 - [ ] `statuses/time_dilation.png` — Time Dilation (buff)
 - [ ] `statuses/valor_plus.png` — Battle Hymn (buff)
 - [ ] `statuses/arcane_infusion.png` — Spellstrike (buff)
-- [ ] `statuses/cat_form.png` — Cat Form (buff)
 - [ ] `statuses/dilated.png` — Dilated (debuff)
 - [ ] `statuses/frost_mark.png` — Frost Mark (debuff)
 - [ ] `statuses/song_of_respite.png` — Song of Respite (buff)
@@ -407,6 +404,7 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 - [ ] `statuses/thorns_aura_greater.png` — Barbed Aura (buff)
 - [ ] `statuses/fractured.png` — Fractured (debuff)
 - [ ] `statuses/high_note.png` — High Note (buff)
+- [ ] `statuses/living_seed.png` — Living Seed (buff)
 - [ ] `statuses/poison_mark.png` — Poison Mark (debuff)
 - [ ] `statuses/riposte.png` — Riposte (buff)
 - [ ] `statuses/unbroken_line.png` — Unbroken Line (buff)

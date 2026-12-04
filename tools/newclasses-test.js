@@ -1,4 +1,4 @@
-// The six classes added together: Sentinel (Retribution, Retaliate, Thorns), Druid (forms, form-only abilities,
+// The six classes added together: Sentinel (Retribution, Retaliate, Thorns), Druid (Bloom, Swiftmend, Verdant Ward, Living Seed,
 // Rebirth), Chronomancer (Rewind, Stasis, Time Dilation, Accelerate, Prolong), Alchemist (element reactions,
 // Catalyst, Volatile Mixture), Bard (notes and Finales) and Spellblade (Edge/Arcana charges, power blend).
 import assert from 'node:assert/strict';
@@ -74,16 +74,45 @@ ok('6 new classes, each with 7+ base abilities, a 4-branch tree and 3 ascendanci
 // ---- Druid
 {
   const { b, me, ally, foes } = battle('druid');
-  cast(b, me, 'tree_form'); assert.ok(has(me, 'tree_form'));
-  cast(b, me, 'bear_form'); assert.ok(has(me, 'bear_form') && !has(me, 'tree_form'), 'one form at a time');
-  ok('Druid: shifting replaces the current form');
+  const hp = 'healPower';
+  // Bloom: every heal cast adds a stack (5% more healing each)
+  cast(b, me, 'rejuvenation', ally); cast(b, me, 'rejuvenation', ally); cast(b, me, 'rejuvenation', ally);
+  assert.equal(me.statuses.find(s => s.id === 'bloom')?.stacks, 3);
+  ok('Bloom: each druid heal adds a stack');
 
+  // Swiftmend consumes Rejuvenation and lands its remaining healing at once (+20%) on top of its own heal
+  ally.hp = 1; C.drainEvents(b);
+  const rejuv = ally.statuses.find(s => s.id === 'rejuvenation');
+  const left = rejuv.value * Math.ceil(rejuv.remaining - 1e-9);
+  cast(b, me, 'swiftmend', ally);
+  const sw = C.drainEvents(b).find(e => e.type === 'heal' && e.ability === 'swiftmend');
+  assert.ok(!has(ally, 'rejuvenation'), 'the HoT is consumed');
+  const expected = (me.stats[hp] * 0.8 + left * 1.2) * (1 + me.bonuses.healingPct) * (1 + 0.05 * 3); // Bloom: 3 stacks when it lands
+  assert.ok(Math.abs(sw.amount + sw.overheal - expected) / expected < 0.03, `${sw.amount + sw.overheal} vs ${Math.round(expected)}`);
+  ok('Swiftmend consumes a heal over time and lands its remaining healing at once');
+
+  // overhealing from a heal over time on a full-health ally becomes a shield (up to 15% max health)
+  ally.hp = ally.maxHp; ally.statuses = ally.statuses.filter(s => s.id !== 'verdant_ward');
+  cast(b, me, 'rejuvenation', ally);
+  b.units.forEach(u => { u.actionTimer = 99; }); for (let i = 0; i < 40; i++) { ally.hp = ally.maxHp; C.stepBattle(b); }
+  const ward = ally.statuses.find(s => s.id === 'verdant_ward');
+  assert.ok(ward && ward.value > 0 && ward.value <= ally.maxHp * 0.15 + 1, JSON.stringify(ward));
+  ok(`overhealing becomes a Verdant Ward shield (${Math.round(ward.value)}, cap ${Math.round(ally.maxHp * 0.15)})`);
+
+  // Living Seed: a critical heal plants a seed that heals when the ally is hit
+  b.rng = () => 0; ally.hp = 1; ally.statuses = ally.statuses.filter(s => s.id !== 'verdant_ward');
+  cast(b, me, 'regrowth', ally);
+  assert.ok(has(ally, 'living_seed'), 'a crit heal plants a seed');
+  b.rng = () => 0.5; C.drainEvents(b);
+  C.__test.applyEffect(b, foes[0], ally, { kind: 'damage', stat: 'physPower', power: 0.1, school: 'physical' }, null);
+  assert.ok(C.drainEvents(b).some(e => e.type === 'heal' && e.hot === 'living_seed') && !has(ally, 'living_seed'));
+  ok('Living Seed: a critical heal plants a seed that blooms when the ally takes damage');
+
+  // no forms any more: bear and cat abilities cast on their own
   me.loadout = ['rake']; me.cooldowns = {}; me.resource = 100; me.rules.rake = { enabled: true, conditions: [], target: { selector: 'enemy_current' } };
   b.units.forEach(u => { if (u !== me) u.actionTimer = 99; }); me.actionTimer = 0; C.drainEvents(b); C.stepBattle(b);
-  assert.ok(!C.drainEvents(b).some(e => e.type === 'ability' && e.ability === 'rake'), 'Rake needs Cat form');
-  cast(b, me, 'cat_form'); me.actionTimer = 0; C.stepBattle(b);
   assert.ok(C.drainEvents(b).some(e => e.type === 'ability' && e.ability === 'rake'));
-  ok('form abilities (Rake) only cast in their form');
+  ok('Rake casts without a form');
 
   // Rebirth: only targets the fallen, once per fight
   assert.deepEqual(selectorsForAbility(ABILITIES.rebirth), ['ally_fallen']);

@@ -3,8 +3,20 @@
     {
       "id": "2026-12-04",
       "date": "2026-12-04",
-      "title": "Isometric town, new reroll window, boss cooldown & ember flames",
+      "title": "Druid rework, isometric town, new reroll window, boss cooldown & ember flames",
       "sections": [
+        {
+          "heading": "Druid rework",
+          "items": [
+            "Tree, Bear and Cat Form are gone (for now). Maul, Rake, Thick Hide, Frenzied Regeneration, Pounce and Ferocious Bite no longer need a form. The Ursine Guardian now has +30% defense and 10% reduced damage taken built in, the Feral Stalker +15% attack speed.",
+            "New: Bloom. Every heal the druid casts adds a stack of 5% more healing (up to 8 stacks, +40%); it fades 10 seconds after the last heal.",
+            "New ability: Swiftmend (level 4, replaces Tree Form in the skill tree). Instantly heals for 80% healing power, and if the ally has one of your heals over time, it is consumed and all of its remaining healing lands at once, 20% stronger.",
+            "Verdant Ward: healing over time that would overheal a full-health ally becomes a shield (up to 15% of their maximum health).",
+            "Living Seed: a critical heal from a druid plants a seed on the ally that heals them for 30% of that heal when they next take damage.",
+            "Smarter default loadout: Rejuvenation, Swiftmend, Regrowth and Nature's Cure, plus Rebirth on heroes. Companions on auto-develop switch to it automatically.",
+            "Skill tree: the Claw and Hide branches get the notables Feline Grace (+12% attack speed) and Bear Hide (+15% defense) where Cat and Bear Form were. The Ursine Guardian's Armored Shift became Armored Maul (Maul gives a 6% health shield)."
+          ]
+        },
         {
           "heading": "Town",
           "items": [

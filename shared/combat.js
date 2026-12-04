@@ -32,6 +32,7 @@ export function makeCharacterUnit(ch, { ownerId, ownerName, position, bonuses = 
     cooldowns: {}, statuses: [], alive: true, notes: [], hpHist: [], usedOnce: {},
     loadout: [...ch.loadout], ranks: { ...ch.abilities }, abilityDefs: mutatedAbilities(ch) /* subclass mutators */, rules: JSON.parse(JSON.stringify(ch.rules)),
     basicAttack: cls.basicAttack,
+    traits: cls.traits || null, // class traits (Druid: livingSeed)
     threatMult: (cls.threatMult || 1) * (role.threatMult || 1),
     bonuses: {
       damagePct: (role.damagePct || 0) + (bonuses.damagePct || 0) + s.damagePct,
@@ -507,6 +508,17 @@ function applyEffect(b, src, tgt, eff, abilityId) {
         for (let i = 0; i < (STATUSES[eff.status]?.stacking === 'independent' ? eff.stacks || 1 : 1); i++) applyStatus(b, src, t, eff.status, dur, v, eff.stacks || 1, eff.extra);
       break;
     }
+    // Swiftmend: an instant heal that also consumes one of the caster's heals over time on the target and lands all of
+    // its remaining healing at once (+bonus)
+    case 'consume_hot': {
+      if (!tgt.alive) return;
+      let raw = eff.stat ? effPower(src, eff.stat) * (eff.power || 0) * rm : 0;
+      const left = s => s.value * Math.ceil(Math.max(0, s.remaining) / C.statusTickInterval - 1e-9);
+      const hot = tgt.statuses.filter(s => s.src === src.uid && STATUSES[s.id]?.tick === 'heal').sort((a, c) => left(c) - left(a))[0];
+      if (hot) { raw += left(hot) * (1 + (eff.bonus || 0)); tgt.statuses = tgt.statuses.filter(s => s !== hot); }
+      healUnit(b, src, tgt, raw, abilityId, null, eff.proc);
+      break;
+    }
     case 'shield': {
       if (eff.self) tgt = src;
       if (!tgt.alive) return;
@@ -950,6 +962,15 @@ function dealDamage(b, src, tgt, raw, { school, ability, bonusCrit = 0, dot = nu
   const thorns = !dot && !proc && src !== tgt && src.alive ? mod(tgt, 'thornsPct') : 0;
   if (thorns > 0) dealDamage(b, tgt, src, (amount + absorbed) * thorns, { school: 'physical', ability: null, ignoreArmor: true, noCrit: true, proc: 'Thorns' });
 
+  // Living Seed blooms on the first damage the ally takes
+  if (tgt.hp > 0 && src.side !== tgt.side && (amount > 0 || absorbed > 0)) {
+    const seed = tgt.statuses.find(x => x.id === 'living_seed');
+    if (seed) {
+      tgt.statuses = tgt.statuses.filter(x => x !== seed);
+      const planter = b.units.find(x => x.uid === seed.src);
+      healUnit(b, planter?.alive ? planter : tgt, tgt, seed.value, null, 'living_seed');
+    }
+  }
   if (tgt.hp <= 0) kill(b, src, tgt);
   else {
     if (tgt.phases?.length) checkPhases(b, tgt);
@@ -1024,6 +1045,15 @@ function healUnit(b, src, tgt, raw, ability, hot = null, proc = null) {
   tgt.hp += effective;
   if (src.stat) src.stat.heal += effective;
   emit(b, { type: 'heal', src: src.uid, tgt: tgt.uid, amount: effective, overheal: amount - effective, crit, ability, hot, ...(proc ? { proc } : {}) });
+  // Living Seed (Druid trait): a critical heal plants a seed that heals again when the ally next takes damage
+  if (crit && !hot && !proc && src.traits?.livingSeed && STATUSES.living_seed) applyStatus(b, src, tgt, 'living_seed', 15, raw * 1.5 * src.traits.livingSeed, 1);
+  // healing over time that overflows a full-health ally becomes a shield (status "overhealShield": cap in max health)
+  const ohCap = hot && STATUSES[hot]?.overhealShield;
+  if (ohCap && amount > effective && STATUSES.verdant_ward) {
+    const cap = tgt.maxHp * ohCap, ward = tgt.statuses.find(x => x.id === 'verdant_ward');
+    if (ward) { ward.value = Math.min(cap, ward.value + amount - effective); ward.remaining = Math.max(ward.remaining, 8); }
+    else applyStatus(b, src, tgt, 'verdant_ward', 8, Math.min(cap, amount - effective), 1);
+  }
   if (ability && !hot && !proc) fireProcs(b, src, 'heal', { target: tgt, ability });
   // healing generates a little threat on all enemies
   if (effective > 0 && src.side === 'A') {
@@ -1237,7 +1267,7 @@ export function previewAbility(u, abilityId, { rank = null } = {}) {
         lines.push({ kind: 'damage', school, hit: Math.round(hit), hits: eff.hits || 1, perSpent: !!eff.perSpent, crit: chance, critHit: Math.round(hit * u.stats.critDamage), bonusCrit: eff.bonusCrit || 0, aoe: !!(eff.allEnemies || ab.area) });
         break;
       }
-      case 'heal': {
+      case 'heal': case 'consume_hot': {
         const h = effPower(u, eff.stat) * eff.power * rm * healMult;
         lines.push({ kind: 'heal', amount: Math.round(h), crit: critChanceOf(u) * 0.5, critAmount: Math.round(h * 1.5), allies: !!eff.allies });
         break;

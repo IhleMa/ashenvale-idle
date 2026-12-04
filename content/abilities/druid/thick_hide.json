@@ -4,11 +4,10 @@
   "subclass": "ursine_guardian",
   "unlockLevel": 1,
   "type": "buff",
-  "description": "Bear form only: takes 20% reduced damage for 10 seconds.",
+  "description": "Takes 20% reduced damage for 10 seconds.",
   "cost": 15,
   "cooldown": 20,
   "target": "self",
-  "requiresStatus": "bear_form",
   "effects": [
     {
       "kind": "status",

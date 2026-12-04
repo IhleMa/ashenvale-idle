@@ -1,0 +1,40 @@
+{
+  "name": "Swiftmend",
+  "classId": "druid",
+  "unlockLevel": 4,
+  "type": "heal",
+  "description": "Instantly heals an ally for 80% healing power. If they have one of your heals over time, it is consumed and all of its remaining healing lands at once, 20% stronger.",
+  "cost": 16,
+  "cooldown": 8,
+  "target": "ally",
+  "effects": [
+    {
+      "kind": "consume_hot",
+      "stat": "healPower",
+      "power": 0.8,
+      "bonus": 0.2
+    },
+    {
+      "kind": "status",
+      "status": "bloom",
+      "duration": 10,
+      "self": true
+    }
+  ],
+  "defaultRule": {
+    "enabled": true,
+    "mode": "all",
+    "conditions": [
+      {
+        "type": "ally_hp_below",
+        "value": 50
+      }
+    ],
+    "target": {
+      "selector": "ally_lowest_hp_pct"
+    },
+    "targetConditions": []
+  },
+  "priority": 82,
+  "order": 15
+}

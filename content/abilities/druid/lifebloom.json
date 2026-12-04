@@ -20,6 +20,12 @@
       "duration": 6,
       "stat": "healPower",
       "power": 0.3
+    },
+    {
+      "kind": "status",
+      "status": "bloom",
+      "duration": 10,
+      "self": true
     }
   ],
   "defaultRule": {

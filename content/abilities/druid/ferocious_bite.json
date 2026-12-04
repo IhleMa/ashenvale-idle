@@ -4,11 +4,10 @@
   "subclass": "feral_stalker",
   "unlockLevel": 1,
   "type": "damage",
-  "description": "Cat form only: tears open its own bleeds on the target, 40% physical power for each second they had left.",
+  "description": "Tears open its own bleeds on the target, 40% physical power for each second they had left.",
   "cost": 25,
   "cooldown": 10,
   "target": "enemy",
-  "requiresStatus": "cat_form",
   "effects": [
     {
       "kind": "consume_dots",

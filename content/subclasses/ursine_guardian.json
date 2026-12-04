@@ -4,9 +4,11 @@
   "glyph": "◆",
   "color": "#8b5a2b",
   "title": "Elder Bear",
-  "description": "Spends most fights in Bear form as a real tank.",
+  "description": "A real tank: tougher hide, more threat, and bear abilities that hold the line.",
   "bonus": {
-    "hpPct": 0.1
+    "hpPct": 0.1,
+    "defensePct": 0.3,
+    "damageTakenPct": -0.1
   },
   "branches": [
     {
@@ -49,16 +51,16 @@
           }
         },
         "6": {
-          "name": "Armored Shift",
-          "ability": "bear_form",
-          "description": "Shifting into Bear form gives a shield of 15% maximum health.",
+          "name": "Armored Maul",
+          "ability": "maul",
+          "description": "Maul also gives you a shield of 6% maximum health for 6 seconds.",
           "changes": {
             "effects": [
               {
                 "kind": "shield",
                 "stat": "maxHp",
-                "power": 0.15,
-                "duration": 8,
+                "power": 0.06,
+                "duration": 6,
                 "self": true
               }
             ]

@@ -3,11 +3,10 @@
   "classId": "druid",
   "unlockLevel": 10,
   "type": "damage",
-  "description": "Bear form only: 150% physical damage.",
+  "description": "150% physical damage.",
   "cost": 15,
   "cooldown": 4,
   "target": "enemy",
-  "requiresStatus": "bear_form",
   "effects": [
     {
       "kind": "damage",

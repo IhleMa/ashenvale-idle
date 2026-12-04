@@ -1,0 +1,6 @@
+{
+  "name": "Living Seed",
+  "type": "buff",
+  "description": "Blooms when this ally next takes damage, healing them for 30% of the critical heal that planted it.",
+  "order": 925
+}

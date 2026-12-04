@@ -8,7 +8,7 @@
         "vit"
       ],
       "abilities": {
-        "1": "tree_form",
+        "1": "swiftmend",
         "3": "wild_growth",
         "6": "rebirth",
         "2": "regrowth"
@@ -30,9 +30,11 @@
     },
     {
       "name": "Claw",
-      "attrs": ["str", "crit"],
+      "attrs": [
+        "str",
+        "crit"
+      ],
       "abilities": {
-        "2": "cat_form",
         "5": "rake"
       },
       "notables": {
@@ -48,6 +50,12 @@
             "physPowerPct": 0.12,
             "attackSpeed": 0.1
           }
+        },
+        "2": {
+          "name": "Feline Grace",
+          "stats": {
+            "attackSpeed": 0.12
+          }
         }
       }
     },
@@ -58,7 +66,6 @@
         "str"
       ],
       "abilities": {
-        "2": "bear_form",
         "5": "maul"
       },
       "notables": {
@@ -74,12 +81,21 @@
             "defensePct": 0.15,
             "damageTakenPct": -0.05
           }
+        },
+        "2": {
+          "name": "Bear Hide",
+          "stats": {
+            "defensePct": 0.15
+          }
         }
       }
     },
     {
       "name": "Wild",
-      "attrs": ["int", "speed"],
+      "attrs": [
+        "int",
+        "speed"
+      ],
       "abilities": {
         "2": "natures_cure"
       },
