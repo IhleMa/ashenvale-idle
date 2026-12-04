@@ -65,7 +65,8 @@
           "heading": "Interface",
           "items": [
             "Character stats: your resource (Mana, Rage, Energy, …) now shows its actual generation per second, with increased resource regeneration from gear, gems and the skill tree and, for classes that gain it from basic attacks, the amount from attacks at your attack speed. Hover it for the breakdown.",
-            "Party tab: drag a character to change its position, like the battle order in Multiplayer (▲ / ▼ still work)."
+            "Party tab: drag a character to change its position, like the battle order in Multiplayer (▲ / ▼ still work).",
+            "Fixed: after equipping (or any other change) the item you had just clicked or dragged could show the wrong icon until you clicked something else. This affected buttons all over the game, not only the inventory."
           ]
         },
         {
