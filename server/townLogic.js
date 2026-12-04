@@ -8,6 +8,7 @@ import * as T from '../shared/town.js';
 import { createRng, randomSeed } from '../shared/rng.js';
 import { busyWith } from '../shared/expeditions.js';
 import { GameError } from './playerLogic.js';
+import * as K from '../shared/crafting.js';
 
 const fail = m => { throw new GameError(m); };
 
@@ -22,6 +23,8 @@ export function migrateTown(p) {
     p.town.buildings.inn.level = inn;
   }
   p.town.gems ||= {}; // gem pouch: 'kind:quality' -> count
+  p.town.workpieces ||= {}; // active crafting: buildingId -> workpiece (shared/crafting.js)
+  p.town.tools ||= { owned: [], equipped: {} }; // crafting tools: forged or dropped
   // resonance gems replaced the stat gems: old gems and stat shards become Gem Fragments
   if (!p.town.gemsV2) {
     p.town.gemsV2 = true;
@@ -309,28 +312,147 @@ export function salvageByRarity(p, { maxRarity }) {
 export function autoSalvage(p, item) { return salvageOne(p, item); }
 
 // ---------------------------------------------------------------- crafting
-export function craft(p, { buildingId, baseId, level, quality = 'standard' }, heroLevel) {
+// ---------------------------------------------------------------- active crafting (shared/crafting.js)
+// A recipe becomes a workpiece on the building's bench; the player works it step by step (some steps play a timing
+// strike), over several sessions for big pieces, then finishes it.
+function workpieceOf(p, buildingId) {
+  requireBuilding(p, buildingId, 'craft');
+  return p.town.workpieces[buildingId] || fail('Nothing on the workbench — start a piece first');
+}
+function addinList(ids) {
+  const all = K.WP().addins || [];
+  return [...new Set((Array.isArray(ids) ? ids : []).map(String))].map(id => all.find(a => a.id === id) || fail('Unknown add-in'));
+}
+export function craftStart(p, { buildingId, baseId, level, tier = 'standard', addins = [] }, heroLevel, now = Date.now()) {
   const def = requireBuilding(p, buildingId, 'craft');
   const w = requireWorker(p, buildingId);
+  if (p.town.workpieces[buildingId]) fail('Finish or abandon the piece on the workbench first');
   const base = ITEM_BASES[baseId] || fail('Unknown recipe');
   if (ITEM_MATERIAL[baseId] !== def.type) fail(`The ${def.name} can't make that`);
-  const q = QUALITIES[quality] || fail('Unknown quality');
+  const q = QUALITIES[tier] || fail('Unknown quality');
   const L = T.bLevel(p, buildingId);
   if (q.building > L) fail(`${q.label} quality requires ${def.name} level ${q.building}`);
   const cap = T.craftLevelCap(p, buildingId, heroLevel);
   const lvl = Math.floor(Number(level));
   if (!(lvl >= 1 && lvl <= cap)) fail(`Item level must be 1–${cap}`);
+  const adds = addinList(addins);
+  const cost = T.craftCost(baseId, lvl, tier);
+  const zone = T.zoneMaterialForLevel(lvl);
+  for (const a of adds) for (const [m, n] of Object.entries(K.addinCost(a, zone))) { if (!m || !MATERIALS[m]) fail(`${a.label} isn't available for this item level`); cost.mats[m] = (cost.mats[m] || 0) + n; }
+  pay(p, cost);
+  const wp = K.newWorkpiece({ buildingId, baseId: base.id, level: lvl, tier, ch: w, buildingLevel: L, tool: K.equippedTool(p, buildingId), addins: adds, seed: randomSeed(), now });
+  wp.cost = cost;
+  p.town.workpieces[buildingId] = wp;
+  return { workpiece: wp };
+}
+// an action; a timing-strike action spends its stamina now and waits for craftStrike
+export function craftAct(p, { buildingId, action, inlay = null }, now = Date.now()) {
+  const wp = workpieceOf(p, buildingId);
+  const w = requireWorker(p, buildingId);
+  const A = K.WP().actions[action] || fail('Unknown action');
+  if (wp.strike) fail('Strike first');
+  if (K.canFinish(wp) && action === 'hammer') fail('The piece is fully shaped — finish it');
+  const L = T.bLevel(p, buildingId);
+  if (!K.actionUnlocked(action, w, L)) fail(`${A.label} needs a worker with profession level ${A.prof}${A.building ? ` and ${BUILDINGS[buildingId].name} level ${A.building}` : ''}`);
+  if (action === 'mend' && wp.durability >= wp.maxDurability) fail('Durability is already full');
+  if (action === 'inlay') {
+    if (wp.inlays.length >= (A.max || 2)) fail(`At most ${A.max || 2} inlays per piece`);
+    if (!K.inlayOptions(wp).includes(String(inlay))) fail('Choose an affix that can go on this item');
+  }
+  const tool = K.equippedTool(p, buildingId);
+  const fx = K.preview(wp, action, { ch: w, buildingLevel: L, tool });
+  if (K.staminaOf(w, now) < fx.stamina) fail(`${w.name} is too tired — ${Math.ceil(K.staminaEta(w, fx.stamina, now) / 60000)} min until enough stamina`);
+  if (action === 'inlay') pay(p, { mats: K.inlayCost(wp.level) });
+  K.spendStamina(w, fx.stamina, now);
+  if (A.strike) { wp.strike = K.newStrike(wp, action, { ch: w, tool, now }); return { strike: wp.strike }; }
+  const r = K.applyAction(wp, action, { ch: w, buildingLevel: L, tool, inlay: action === 'inlay' ? String(inlay) : null });
+  return { ...r, ...afterAction(p, wp, w) };
+}
+// the timing strike: t = ms after the strike started when the player stopped the marker
+export function craftStrike(p, { buildingId, t }, now = Date.now()) {
+  const wp = workpieceOf(p, buildingId);
+  const w = requireWorker(p, buildingId);
+  const s = wp.strike || fail('No strike waiting');
+  const elapsed = now - s.startedAt;
+  let ms = Math.max(0, Number(t) || 0);
+  if (ms > elapsed + 500) ms = elapsed; // can't stop the marker in the future
+  const grade = ms > 10000 ? 'poor' : K.strikeGrade(s, ms);
+  const r = K.applyAction(wp, s.action, { ch: w, buildingLevel: T.bLevel(p, buildingId), tool: K.equippedTool(p, buildingId), grade });
+  return { grade, pos: K.strikePos(s, ms), ...r, ...afterAction(p, wp, w) };
+}
+// durability ran out: a fully worked piece waits to be finished, an unfinished one breaks (half the materials back)
+function afterAction(p, wp, w) {
+  if (!K.broken(wp)) return {};
+  refund(p, wp.cost, 0.5);
+  delete p.town.workpieces[wp.buildingId];
+  gainProfessionXp(w, 5);
+  return { broken: true };
+}
+function refund(p, cost, share) {
+  if (!cost) return;
+  p.gold += Math.floor((cost.gold || 0) * share);
+  addMaterials(p, Object.fromEntries(Object.entries(cost.mats || {}).map(([k, v]) => [k, Math.floor(v * share)]).filter(([, v]) => v > 0)));
+}
+export function craftFinish(p, { buildingId }) {
+  const wp = workpieceOf(p, buildingId);
+  const w = requireWorker(p, buildingId);
+  if (!K.canFinish(wp)) fail('The piece needs full Progress before it can be finished');
   if (p.inventory.length >= CONFIG.inventory.limit) fail('Inventory is full');
-  pay(p, T.craftCost(baseId, lvl, quality));
-  const rng = createRng(randomSeed());
-  const item = generateItem(rng, lvl, { baseId: base.id, minRarity: q.minRarity, boost: T.craftRarityBoost(L, w.profession.level) });
-  item.crafted = w.name;
+  const item = K.finishItem(wp, w);
   p.inventory.push(item);
+  delete p.town.workpieces[buildingId];
   if (rarityIndex(item.rarity) >= 3) p.stats.epicFound++;
   if (rarityIndex(item.rarity) >= 4) p.stats.legendaryFound++;
   p.stats.crafted = (p.stats.crafted || 0) + 1;
-  const msg = gainProfessionXp(w, 12 + lvl / 2 + rarityIndex(item.rarity) * 5);
+  const msg = gainProfessionXp(w, (12 + wp.level / 2 + rarityIndex(item.rarity) * 5) * (K.WP().tiers[wp.tier]?.goalMult || 1));
   return { item, msg };
+}
+export function craftAbandon(p, { buildingId }) {
+  const wp = workpieceOf(p, buildingId);
+  refund(p, wp.cost, 0.5);
+  delete p.town.workpieces[buildingId];
+}
+
+// ---------------------------------------------------------------- crafting tools
+function newTool(buildingId, tier, extra = null) {
+  const t = K.WP().tools.tiers.find(x => x.tier === tier);
+  const bonus = { ...t.bonus };
+  if (extra) bonus[extra.key] = +((bonus[extra.key] || 0) + extra.value).toFixed(3);
+  return { uid: `t${crypto.randomBytes(4).toString('hex')}`, buildingId, tier, name: `${extra ? 'Fine ' : ''}${K.toolName(buildingId, tier)}`, bonus, source: extra ? 'drop' : 'forged' };
+}
+const toolScore = t => Object.entries(t.bonus).reduce((s, [k, v]) => s + (k === 'durability' ? v / 100 : v), 0);
+function giveTool(p, tool) {
+  p.town.tools.owned.push(tool);
+  const cur = K.equippedTool(p, tool.buildingId);
+  if (!cur || toolScore(tool) > toolScore(cur)) p.town.tools.equipped[tool.buildingId] = tool.uid;
+}
+export function forgeTool(p, { buildingId, tier }) {
+  const def = requireBuilding(p, buildingId, 'craft');
+  requireWorker(p, buildingId);
+  const t = K.WP().tools.tiers.find(x => x.tier === Number(tier)) || fail('Unknown tool');
+  if (T.bLevel(p, buildingId) < t.building) fail(`Needs ${def.name} level ${t.building}`);
+  if (p.town.tools.owned.some(x => x.buildingId === buildingId && x.tier === t.tier && x.source === 'forged')) fail('You already have that tool');
+  const { gold = 0, ...mats } = t.cost;
+  pay(p, { gold, mats });
+  const tool = newTool(buildingId, t.tier);
+  giveTool(p, tool);
+  return { tool };
+}
+export function equipTool(p, { toolUid }) {
+  const tool = p.town.tools.owned.find(t => t.uid === String(toolUid)) || fail('Tool not found');
+  p.town.tools.equipped[tool.buildingId] = tool.uid;
+}
+// a zone boss sometimes drops a tool with an extra bonus (tier from the boss level)
+export function rollToolDrop(p, bossLevel, rng = Math.random) {
+  const W = K.WP().tools;
+  if (!p.town || rng() >= (W.bossDropChance || 0)) return null;
+  const crafts = Object.keys(BUILDINGS).filter(id => BUILDINGS[id].kind === 'craft');
+  const buildingId = crafts[Math.floor(rng() * crafts.length)];
+  const tier = Math.max(1, Math.min(W.tiers.length, Math.ceil(bossLevel / 12)));
+  const key = W.dropExtras[Math.floor(rng() * W.dropExtras.length)];
+  const tool = newTool(buildingId, tier, { key, value: key === 'durability' ? 10 : 0.05 + Math.round(rng() * 5) / 100 });
+  giveTool(p, tool);
+  return tool;
 }
 
 export function reforge(p, { buildingId, itemUid, charId }, heroLevel) {

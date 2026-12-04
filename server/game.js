@@ -425,7 +425,14 @@ export class Game {
     },
     salvage_items(s, d) { const r = TL.salvageItems(s.player, d); this.questDone(s.player, Q.track(s.player, 'salvage', r.count)); return r; },
     salvage_by_rarity(s, d) { const r = TL.salvageByRarity(s.player, d); this.questDone(s.player, Q.track(s.player, 'salvage', r.count)); return r; },
-    craft_item(s, d) { const r = TL.craft(s.player, d, L.hero(s.player).level); this.profToast(s, r.msg); this.questDone(s.player, Q.track(s.player, 'craft', 1)); return r; },
+    // active crafting (shared/crafting.js)
+    craft_start(s, d) { return TL.craftStart(s.player, { buildingId: d.buildingId, baseId: d.baseId, level: d.level, tier: d.tier, addins: d.addins }, L.hero(s.player).level); },
+    craft_act(s, d) { return TL.craftAct(s.player, { buildingId: d.buildingId, action: d.action, inlay: d.inlay }); },
+    craft_strike(s, d) { return TL.craftStrike(s.player, { buildingId: d.buildingId, t: d.t }); },
+    craft_finish(s, d) { const r = TL.craftFinish(s.player, { buildingId: d.buildingId }); this.profToast(s, r.msg); this.questDone(s.player, Q.track(s.player, 'craft', 1)); return r; },
+    craft_abandon(s, d) { TL.craftAbandon(s.player, { buildingId: d.buildingId }); },
+    tool_forge(s, d) { return TL.forgeTool(s.player, { buildingId: d.buildingId, tier: d.tier }); },
+    tool_equip(s, d) { TL.equipTool(s.player, { toolUid: d.toolUid }); },
     reforge_item(s, d) { const r = TL.reforge(s.player, d, L.hero(s.player).level); this.profToast(s, r.msg); this.questDone(s.player, Q.track(s.player, 'craft', 1)); return r; },
     enchant_item(s, d) { const r = TL.enchant(s.player, d); this.profToast(s, r.msg); this.questDone(s.player, Q.track(s.player, 'craft', 1)); return r; },
     brew_elixir(s, d) { const r = TL.brew(s.player, d, L.hero(s.player).level); this.profToast(s, r.msg); this.questDone(s.player, Q.track(s.player, 'craft', 1)); return r; },
@@ -843,6 +850,8 @@ export class Game {
             const unlocked = L.onBossDefeated(p, fight.zoneId, fight.difficulty);
             for (const z of unlocked) this.toast(p.id, z.difficulty === 'ashen' ? (ashen ? `🔥 ${ASHEN.name} ${z.name} is open!` : `🔥 The ${ASHEN.name} difficulty is open: every zone again, much harder, with better loot and the T0 affix tier. Start with ${ASHEN.name} ${z.name}!`) : `New zone unlocked: ${z.name}!`, z.difficulty === 'ashen' ? 'achievement' : 'success');
             summary.unlocked = unlocked.map(z => z.id);
+            const tool = TL.rollToolDrop(p, Math.max(...b.kills.filter(k => k.boss).map(k => k.level || 1), 1));
+            if (tool) this.toast(p.id, `🔨 The boss dropped a crafting tool: ${tool.name}! It's waiting at the ${BUILDINGS[tool.buildingId]?.name}.`, 'achievement');
           }
         }
         rewards = this.applyElixirRewards(p, rewards);

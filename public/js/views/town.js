@@ -9,11 +9,13 @@ import { speedUpCost } from '/shared/premium.js';
 import { buildingArt, materialIcon, professionIcon, elixirIcon, itemIcon, portrait } from '../assets.js';
 import { CONFIG, rarityIndex } from '/shared/config.js';
 import { BUILDINGS, BUILDING_IDS, MATERIALS, MATERIAL_IDS, PROFESSIONS, ELIXIRS, QUALITIES, ITEM_MATERIAL, CRAFT_BUILDING_OF_TYPE, ENCHANT_STATS_BY_LEVEL, professionXpToNext, CRAFT_LEVEL_CAP, buildingEffects } from '/shared/data/town.js';
-import { ITEM_BASES, SLOTS, STAT_LABELS } from '/shared/data/items.js';
+import { ITEM_BASES, SLOTS, STAT_LABELS, AFFIXES } from '/shared/data/items.js';
 import { CLASSES } from '/shared/data/classes.js';
 import * as T from '/shared/town.js';
 import { itemTextMatch } from './inventory.js';
 import { townScene, SCENE_W, SCENE_H } from '../townmap.js';
+import * as K from '/shared/crafting.js';
+import { openStrike } from '../strike.js';
 
 // salvage yard filters (kept while the page is open)
 const salv = { text: '', slot: 'all', rarity: 'all', maxLevel: '', sort: 'rarity-asc', hideLocked: false };
@@ -48,7 +50,7 @@ function applySalvText(root) {
   if (c) c.textContent = `${n} shown`;
 }
 
-const ui = { selected: 'town_hall', salvageSel: new Set(), craftBase: null, craftLevel: null, craftQuality: 'standard', enchantChar: null, enchantStat: 'str' };
+const ui = { selected: 'town_hall', salvageSel: new Set(), craftBase: null, craftLevel: null, craftQuality: 'standard', addins: new Set(), inlay: '', enchantChar: null, enchantStat: 'str' };
 let timer = null;
 const now = () => Date.now() + (state.timeOffset || 0);
 
@@ -262,27 +264,7 @@ function specificHtml(p, id) {
     return `<h4>Expeditions</h4><p>${(p.expeditions || []).length} of ${[0, 1, 2, 3, 4, 5][b.level]} expedition slots in use. Ore, herbs, gems and arcane materials are brought back by recruits you send out.</p>
       <a class="btn primary small" href="#/expeditions">Open Expeditions →</a>`;
   }
-  if (def.kind === 'craft') {
-    const w = T.worker(p, id);
-    const cap = T.craftLevelCap(p, id, h.level);
-    const bases = T.craftableBases(def.type);
-    if (!ui.craftBase || ITEM_MATERIAL[ui.craftBase] !== def.type) ui.craftBase = bases[0].id;
-    const lvl = Math.min(cap, ui.craftLevel || cap);
-    const qualities = Object.entries(QUALITIES).filter(([, q]) => q.building <= b.level);
-    if (!QUALITIES[ui.craftQuality] || QUALITIES[ui.craftQuality].building > b.level) ui.craftQuality = 'standard';
-    const cost = T.craftCost(ui.craftBase, lvl, ui.craftQuality);
-    const base = ITEM_BASES[ui.craftBase];
-    return `<h4>Craft</h4>
-      ${w ? '' : '<div class="notice small">Assign a worker to start crafting.</div>'}
-      <div class="recipe-grid">${bases.map(bs => `<button class="recipe ${bs.id === ui.craftBase ? 'active' : ''}" data-recipe="${bs.id}">${itemIcon({ baseId: bs.id, slot: bs.slot, rarity: 'common', name: bs.name }, 'sm')}<span>${esc(bs.name)}<small>${esc(SLOTS[bs.slot].label)}</small></span></button>`).join('')}</div>
-      <div class="craft-form">
-        <label class="inline small">Item level <input type="number" data-craft-level min="1" max="${cap}" value="${lvl}"> <span class="muted">max ${cap}${cap < h.level ? ` (building level ${b.level} → up to ${CRAFT_LEVEL_CAP[b.level]})` : ''}</span></label>
-        <label class="inline small">Quality <select data-craft-quality>${qualities.map(([qid, q]) => `<option value="${qid}" ${qid === ui.craftQuality ? 'selected' : ''}>${esc(q.label)} (${q.minRarity}+)</option>`).join('')}</select></label>
-        <div class="small muted">${esc(base.name)} · ${base.classes ? base.classes.map(c => CLASSES[c].name).join(', ') : 'all classes'} · rarity is rolled — a skilled worker (${w ? w.profession.level : 0}) and a better building raise the odds</div>
-        <div class="row between wrap gap">${costHtml(p, cost)}<button class="btn primary" data-craft="${id}" ${w ? '' : 'disabled'}>Craft</button></div>
-      </div>
-      ${reforgeHtml(p, id, def, cap, w)}`;
-  }
+  if (def.kind === 'craft') return craftHtml(p, id, def, b, h);
   if (id === 'enchanter') return enchantHtml(p, b);
   if (id === 'alchemy_lab') {
     const w = T.worker(p, id);
@@ -301,6 +283,95 @@ function specificHtml(p, id) {
       }).join('')}</div>`;
   }
   return '';
+}
+
+// ------------------------------------------------------------------ active crafting (shared/crafting.js)
+const bar3 = (label, v, max, cls, extra = '') => `<div class="wp-bar ${cls}"><div class="row between small"><span>${label}</span><b>${fmt(Math.round(v))} / ${fmt(max)}</b></div><div class="wp-track"><span style="width:${Math.min(100, (v / Math.max(1, max)) * 100)}%"></span>${extra}</div></div>`;
+function workerCard(w, now0) {
+  const t = K.craftTrait(w), st = K.staminaOf(w, now0), max = K.staminaMax(w);
+  return `<div class="wp-worker">${portrait(w, 'xs')}<div class="grow"><b>${esc(w.name)}</b> <span class="muted small">${esc(PROFESSIONS[w.profession.id]?.name || '')} ${w.profession.level}</span>
+      ${t ? `<span class="chip small" ${tipAttr(esc(t.description))}>${esc(t.label)}</span>` : ''}
+      ${bar3('Stamina', st, max, 'stamina', '')}</div></div>`;
+}
+function craftHtml(p, id, def, b, h) {
+  const w = T.worker(p, id);
+  const wp = p.town.workpieces?.[id];
+  const cap = T.craftLevelCap(p, id, h.level);
+  return `<h4>Workbench</h4>
+    ${w ? workerCard(w, now()) : '<div class="notice small">Assign a worker to start crafting.</div>'}
+    ${wp ? workpieceHtml(p, id, wp, w, b) : startHtml(p, id, def, b, h, w, cap)}
+    ${toolsHtml(p, id, b)}
+    ${reforgeHtml(p, id, def, cap, w)}`;
+}
+function startHtml(p, id, def, b, h, w, cap) {
+  const bases = T.craftableBases(def.type);
+  if (!ui.craftBase || ITEM_MATERIAL[ui.craftBase] !== def.type) ui.craftBase = bases[0].id;
+  const lvl = Math.min(cap, ui.craftLevel || cap);
+  const qualities = Object.entries(QUALITIES).filter(([, q]) => q.building <= b.level);
+  if (!QUALITIES[ui.craftQuality] || QUALITIES[ui.craftQuality].building > b.level) ui.craftQuality = 'standard';
+  const cost = T.craftCost(ui.craftBase, lvl, ui.craftQuality);
+  const zone = T.zoneMaterialForLevel(lvl);
+  const adds = K.WP().addins.filter(a => a.material !== 'zone' || zone);
+  for (const a of adds) if (ui.addins.has(a.id)) for (const [m, n] of Object.entries(K.addinCost(a, zone))) cost.mats[m] = (cost.mats[m] || 0) + n;
+  const base = ITEM_BASES[ui.craftBase];
+  const goal = K.progressGoal(lvl, ui.craftQuality);
+  const steps = w ? Math.ceil(goal / Math.max(1, K.preview({ condition: 'normal', quench: 0 }, 'hammer', { ch: w, buildingLevel: b.level, tool: K.equippedTool(p, id) }).progress)) : 0;
+  return `<div class="recipe-grid">${bases.map(bs => `<button class="recipe ${bs.id === ui.craftBase ? 'active' : ''}" data-recipe="${bs.id}">${itemIcon({ baseId: bs.id, slot: bs.slot, rarity: 'common', name: bs.name }, 'sm')}<span>${esc(bs.name)}<small>${esc(SLOTS[bs.slot].label)}</small></span></button>`).join('')}</div>
+    <div class="craft-form">
+      <label class="inline small">Item level <input type="number" data-craft-level min="1" max="${cap}" value="${lvl}"> <span class="muted">max ${cap}${cap < h.level ? ` (building level ${b.level} → up to ${CRAFT_LEVEL_CAP[b.level]})` : ''}</span></label>
+      <label class="inline small">Quality tier <select data-craft-quality>${qualities.map(([qid, q]) => `<option value="${qid}" ${qid === ui.craftQuality ? 'selected' : ''}>${esc(q.label)} (${q.minRarity}+)</option>`).join('')}</select></label>
+      <div class="small muted">${esc(base.name)} · ${base.classes ? base.classes.map(c => CLASSES[c].name).join(', ') : 'all classes'} · Progress goal ${goal}${steps ? ` (about ${steps} Hammer strikes)` : ''}. The Quality you work in decides the rarity: Rare ${K.WP().rarityAt.rare}, Epic ${K.WP().rarityAt.epic}, Legendary ${K.WP().rarityAt.legendary}, Mythic ${K.WP().rarityAt.mythic}; a socket at ${K.WP().socketAt}, the worker's signature at ${K.WP().signatureAt}.</div>
+      <div class="wp-addins"><span class="small muted">Add-ins (optional):</span>${adds.map(a => `<label class="chip-check small" ${tipAttr(esc(a.description))}><input type="checkbox" data-wp-addin="${a.id}" ${ui.addins.has(a.id) ? 'checked' : ''}>${esc(a.material === 'zone' ? MATERIALS[zone].name : a.label)} <span class="muted">${esc(a.description)}</span></label>`).join('')}</div>
+      <div class="row between wrap gap">${costHtml(p, cost)}<button class="btn primary" data-wp-start="${id}" ${w ? '' : 'disabled'}>Start piece</button></div>
+    </div>`;
+}
+function workpieceHtml(p, id, wp, w, b) {
+  const W = K.WP(), base = ITEM_BASES[wp.baseId], tool = K.equippedTool(p, id);
+  const cond = W.conditions[wp.condition] || {};
+  const marks = Object.entries(W.rarityAt).map(([r, at]) => `<i class="wp-mark" style="left:${at / 10}%" title="${esc(CONFIG.rarities.find(x => x.id === r)?.label || r)} at ${at}"></i>`).join('');
+  const rarity = K.rarityFor(wp.quality, wp.tier);
+  const rl = CONFIG.rarities.find(r => r.id === rarity);
+  const st = w ? K.staminaOf(w, now()) : 0;
+  const actions = Object.entries(W.actions).map(([aid, a]) => {
+    const unlocked = w && K.actionUnlocked(aid, w, b.level);
+    const fx = w ? K.preview(wp, aid, { ch: w, buildingLevel: b.level, tool }) : {};
+    const parts = [fx.progress && `+${fx.progress} progress`, fx.quality && `+${fx.quality} quality`, fx.repair && `+${fx.repair} durability`, fx.durability && `−${fx.durability} dur.`, `${fx.stamina} stamina`].filter(Boolean).join(' · ');
+    const blocked = !unlocked ? `needs profession ${a.prof}${a.building ? ` + building ${a.building}` : ''}` : st < fx.stamina ? `tired — ${Math.ceil(K.staminaEta(w, fx.stamina, now()) / 60000)} min` : aid === 'hammer' && K.canFinish(wp) ? 'fully shaped' : aid === 'inlay' && wp.inlays.length >= (a.max || 2) ? 'max reached' : aid === 'mend' && wp.durability >= wp.maxDurability ? 'durability full' : '';
+    if (aid === 'inlay' && unlocked) {
+      const opts = K.inlayOptions(wp);
+      return `<div class="wp-action inlay ${blocked ? 'blocked' : ''}"><div class="row gap"><b>${esc(a.label)}</b><span class="muted small">${esc(a.description)}</span></div>
+        <div class="row gap"><select data-wp-inlay-stat ${blocked ? 'disabled' : ''}><option value="">Choose an affix…</option>${opts.map(k => `<option value="${k}" ${ui.inlay === k ? 'selected' : ''}>${esc(AFFIXES[k].type === 'prefix' ? 'Prefix' : 'Suffix')}: ${esc(AFFIXES[k].label)}</option>`).join('')}</select>
+        <button class="btn small" data-wp-act="inlay" ${blocked || !ui.inlay ? 'disabled' : ''}>Inlay</button></div>
+        <div class="small">${costHtml(p, { mats: K.inlayCost(wp.level) })} <span class="muted">${parts}</span>${blocked ? ` <span class="warn-text">${esc(blocked)}</span>` : ''}</div></div>`;
+    }
+    return `<button class="wp-action ${a.strike ? 'strike' : ''}" data-wp-act="${aid}" ${blocked ? 'disabled' : ''} ${tipAttr(esc(a.description + (a.strike ? ' Plays a timing strike: Perfect ×1.5, Good ×1, Poor ×0.5.' : '')))}>
+      <b>${esc(a.label)}${a.strike ? ' <span class="wp-strike-tag">strike</span>' : ''}</b><span class="small muted">${blocked ? esc(blocked) : parts}</span></button>`;
+  }).join('');
+  return `<div class="workpiece">
+    <div class="row gap">${itemIcon({ baseId: wp.baseId, slot: base.slot, rarity, name: base.name }, 'md')}<div class="grow"><b>${esc(base.name)}</b> <span class="muted small">item level ${wp.level} · ${esc(QUALITIES[wp.tier].label)}</span>
+      <div class="small">Becomes <b style="color:${rl?.color || 'inherit'}">${esc(rl?.label || rarity)}</b>${wp.quality >= W.socketAt ? ' · + socket' : ''}${wp.quality >= W.signatureAt ? ' · signed' : ''}${wp.inlays.length ? ` · inlaid: ${wp.inlays.map(k => esc(AFFIXES[k].label)).join(', ')}` : ''}</div></div></div>
+    ${bar3('Progress', wp.progress, wp.goal, 'progress')}
+    ${bar3('Quality', wp.quality, 1000, 'quality', marks)}
+    ${bar3('Durability', wp.durability, wp.maxDurability, 'durability')}
+    <div class="row gap wrap small"><span class="wp-cond c-${wp.condition}" ${tipAttr(esc(cond.description || 'No special effect'))}>Condition: <b>${esc(cond.label || wp.condition)}</b>${cond.description ? ` — ${esc(cond.description)}` : ''}</span>
+      ${wp.quench ? `<span class="chip">Quenched: ${wp.quench} step${wp.quench === 1 ? '' : 's'}</span>` : ''}${wp.temper ? '<span class="chip">Tempered: next Fold ×2</span>' : ''}</div>
+    ${wp.strike ? `<div class="notice small wp-pending"><span>A ${esc(W.actions[wp.strike.action]?.label || 'strike')} is waiting for its strike.</span><button class="btn small primary" data-wp-resume>Strike now</button></div>` : `<div class="wp-actions">${actions}</div>`}
+    <div class="row between gap wrap"><button class="btn small ghost danger" data-wp-abandon>Abandon (half the materials back)</button>
+      <button class="btn primary" data-wp-finish ${K.canFinish(wp) ? '' : 'disabled'}>${K.canFinish(wp) ? `Finish — ${esc(rl?.label || rarity)}` : `Finish (Progress ${wp.progress}/${wp.goal})`}</button></div>
+    ${wp.log.length ? `<ul class="wp-log">${wp.log.map(l => `<li>${esc(l)}</li>`).join('')}</ul>` : ''}
+  </div>`;
+}
+function toolsHtml(p, id, b) {
+  const W = K.WP().tools, mine = (p.town.tools?.owned || []).filter(t => t.buildingId === id);
+  const eq = K.equippedTool(p, id);
+  const forged = new Set(mine.filter(t => t.source === 'forged').map(t => t.tier));
+  const next = W.tiers.find(t => !forged.has(t.tier));
+  const bonusTxt = bn => Object.entries(bn).map(([k, v]) => k === 'durability' ? `+${v} durability` : `+${Math.round(v * 100)}% ${k === 'zone' ? 'timing zone' : k}`).join(', ');
+  const nextCost = next ? (({ gold, ...mats }) => ({ gold, mats }))(next.cost) : null;
+  return `<h4>Tools</h4>
+    ${mine.length ? `<div class="wp-tools">${mine.sort((a, c) => c.tier - a.tier).map(t => `<div class="row gap small ${eq?.uid === t.uid ? 'active' : ''}"><b>${esc(t.name)}</b><span class="muted grow">${esc(bonusTxt(t.bonus))}</span>${eq?.uid === t.uid ? '<span class="tag small">equipped</span>' : `<button class="btn tiny" data-tool-equip="${t.uid}">Equip</button>`}</div>`).join('')}</div>` : '<p class="muted small">No tool yet. Tools add Progress, Quality, a wider timing zone or Durability. Forge one here, or find one: zone bosses sometimes drop them.</p>'}
+    ${next ? `<div class="row between gap wrap small"><span>Forge <b>${esc(K.toolName(id, next.tier))}</b> <span class="muted">(${esc(bonusTxt(next.bonus))})</span>${next.building > b.level ? ` <span class="warn-text">needs building level ${next.building}</span>` : ''}</span>
+      <span class="row gap">${costHtml(p, nextCost)}<button class="btn tiny" data-tool-forge="${next.tier}" ${next.building > b.level ? 'disabled' : ''}>Forge</button></span></div>` : ''}`;
 }
 
 function detailHtml(p, id) {
@@ -377,11 +448,39 @@ export const townView = {
       }
       if (d.recipe) { ui.craftBase = d.recipe; rerender(); return; }
       if (d.reforgePick) { ui.reforgeChar = d.reforgePick; rerender(); return; }
-      if (d.craft) {
-        const r = await run(act('craft_item', { buildingId: d.craft, baseId: ui.craftBase, level: Number(root.querySelector('[data-craft-level]').value), quality: ui.craftQuality }));
-        if (r) toast(`Crafted ${r.item.name} (${CONFIG.rarities.find(x => x.id === r.item.rarity).label})!`, 'success');
+      if (d.wpStart) {
+        const r = await run(act('craft_start', { buildingId: d.wpStart, baseId: ui.craftBase, level: Number(root.querySelector('[data-craft-level]').value), tier: ui.craftQuality, addins: [...ui.addins] }));
+        if (r) { ui.addins.clear(); toast('The piece is on the workbench.', 'success'); }
         return;
       }
+      if (d.wpAct) {
+        const bId = ui.selected;
+        const r = await run(act('craft_act', { buildingId: bId, action: d.wpAct, inlay: d.wpAct === 'inlay' ? ui.inlay : undefined }));
+        if (!r) return;
+        if (d.wpAct === 'inlay') ui.inlay = '';
+        if (r.strike) {
+          const res = await openStrike(r.strike, ms => act('craft_strike', { buildingId: bId, t: ms }));
+          if (res?.broken) toast('The piece broke! Half of the materials came back.', 'error', 6000);
+        } else if (r.broken) toast('The piece broke! Half of the materials came back.', 'error', 6000);
+        return;
+      }
+      if ('wpResume' in d) {
+        const bId = ui.selected, wp = state.player.town.workpieces?.[bId];
+        if (wp?.strike) { const res = await openStrike(wp.strike, ms => act('craft_strike', { buildingId: bId, t: ms })); if (res?.broken) toast('The piece broke! Half of the materials came back.', 'error', 6000); }
+        return;
+      }
+      if ('wpFinish' in d) {
+        const r = await run(act('craft_finish', { buildingId: ui.selected }));
+        if (r) toast(`Crafted ${r.item.name} (${CONFIG.rarities.find(x => x.id === r.item.rarity).label})!${r.item.signature ? ' Signed by ' + r.item.signature.by + '.' : ''}`, 'success', 6000);
+        return;
+      }
+      if ('wpAbandon' in d) {
+        if (await confirmBox('Abandon the piece on the workbench? You get half of the materials back.', 'Abandon')) await run(act('craft_abandon', { buildingId: ui.selected }));
+        return;
+      }
+      if (d.toolForge) { const r = await run(act('tool_forge', { buildingId: ui.selected, tier: Number(d.toolForge) })); if (r) toast(`Forged ${r.tool.name}!`, 'success'); return; }
+      if (d.toolEquip) { await run(act('tool_equip', { toolUid: d.toolEquip })); return; }
+
       if (d.reforge) { const r = await run(act('reforge_item', { buildingId: ui.selected, itemUid: d.reforge, charId: d.char || null })); if (r) toast(`${r.item.name} reforged to item level ${r.item.level}.`, 'success'); return; }
       if (d.enchantPick) { ui.enchantChar = d.enchantPick; rerender(); return; }
       if (d.enchantStatPick) { ui.enchantStat = d.enchantStatPick; rerender(); return; }
@@ -399,6 +498,8 @@ export const townView = {
       const t = e.target;
       if (t.matches('[data-craft-level]')) { ui.craftLevel = Number(t.value) || null; rerender(); }
       else if (t.matches('[data-craft-quality]')) { ui.craftQuality = t.value; rerender(); }
+      else if (t.matches('[data-wp-addin]')) { t.checked ? ui.addins.add(t.dataset.wpAddin) : ui.addins.delete(t.dataset.wpAddin); rerender(); }
+      else if (t.matches('[data-wp-inlay-stat]')) { ui.inlay = t.value; rerender(); }
       else if (t.matches('[data-salv-f]')) { const k = t.dataset.salvF; salv[k] = t.type === 'checkbox' ? t.checked : t.value; rerender(); }
       else if (t.matches('[data-autoloot]')) await run(act('set_settings', { autoLootAction: t.value }), 'Auto-loot updated.');
     });

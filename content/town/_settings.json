@@ -211,5 +211,326 @@
       "dragonbone": 40,
       "void_ichor": 40
     }
+  },
+  "workpiece": {
+    "_about": "Active crafting (shared/crafting.js). A recipe becomes a workpiece: Progress must reach the goal (goal.base + goal.perLevel × item level, × the quality tier's goalMult), Quality (0–1000) decides the rarity (rarityAt; the tier sets the minimum), Durability is spent by actions (at 0 a fully worked piece finishes, an unfinished one breaks and returns half the materials) and the worker's Stamina pays for actions and regenerates (stamina.max + perLevel × profession level, full in stamina.fullHours). actions: base values, costs and the profession/building level that unlocks them; strike: actions with a timing strike (Perfect/Good/Poor multipliers). conditions roll every step (weight + effect). traits: one crafting trait per worker (rolled from the character). addins: optional materials put in at the start. tools: per crafting building, forged in tiers or dropped by bosses. socketAt / signatureAt: quality needed for an extra socket / the crafter's signature (+signatureBonus to the item's base stats).",
+    "goal": {
+      "base": 80,
+      "perLevel": 1.2
+    },
+    "tiers": {
+      "standard": {
+        "goalMult": 1,
+        "durability": 60
+      },
+      "fine": {
+        "goalMult": 1.6,
+        "durability": 70
+      },
+      "superior": {
+        "goalMult": 2.6,
+        "durability": 85
+      },
+      "masterwork": {
+        "goalMult": 4,
+        "durability": 100
+      }
+    },
+    "rarityAt": {
+      "rare": 250,
+      "epic": 500,
+      "legendary": 750,
+      "mythic": 950
+    },
+    "socketAt": 850,
+    "signatureAt": 700,
+    "signatureBonus": 0.05,
+    "stamina": {
+      "max": 120,
+      "perLevel": 3,
+      "fullHours": 4
+    },
+    "skill": {
+      "perProfessionLevel": 0.02,
+      "perBuildingLevel": 0.04
+    },
+    "actions": {
+      "hammer": {
+        "label": "Hammer",
+        "progress": 20,
+        "durability": 10,
+        "stamina": 8,
+        "strike": true,
+        "prof": 1,
+        "description": "Shapes the piece: + Progress."
+      },
+      "fold": {
+        "label": "Fold",
+        "quality": 55,
+        "durability": 10,
+        "stamina": 12,
+        "strike": true,
+        "prof": 1,
+        "description": "Folds the metal or weave: + Quality."
+      },
+      "polish": {
+        "label": "Polish",
+        "quality": 22,
+        "durability": 4,
+        "stamina": 6,
+        "prof": 1,
+        "description": "Small, safe + Quality."
+      },
+      "mend": {
+        "label": "Mend",
+        "repair": 30,
+        "stamina": 14,
+        "prof": 4,
+        "description": "Restores Durability."
+      },
+      "quench": {
+        "label": "Quench",
+        "steps": 3,
+        "stamina": 10,
+        "prof": 8,
+        "description": "The next 3 steps cost no Durability."
+      },
+      "temper": {
+        "label": "Temper",
+        "durability": 15,
+        "stamina": 8,
+        "prof": 12,
+        "description": "The next Fold gives double Quality."
+      },
+      "inlay": {
+        "label": "Inlay",
+        "durability": 5,
+        "stamina": 10,
+        "prof": 16,
+        "building": 2,
+        "max": 2,
+        "description": "Choose an affix for the finished item instead of a random one (uses Arcane Dust and Magic Essence)."
+      }
+    },
+    "strike": {
+      "perfect": 1.5,
+      "good": 1,
+      "poor": 0.5,
+      "zone": 0.22,
+      "perfectShare": 0.3,
+      "period": 1.6
+    },
+    "conditions": {
+      "normal": {
+        "label": "Normal",
+        "weight": 50
+      },
+      "hot": {
+        "label": "Hot",
+        "weight": 12,
+        "hammer": 1.5,
+        "description": "Hammer ×1.5 Progress"
+      },
+      "glowing": {
+        "label": "Glowing",
+        "weight": 12,
+        "fold": 2,
+        "polish": 2,
+        "description": "Fold and Polish ×2 Quality"
+      },
+      "brittle": {
+        "label": "Brittle",
+        "weight": 10,
+        "durabilityMult": 2,
+        "description": "Durability costs ×2"
+      },
+      "calm": {
+        "label": "Calm",
+        "weight": 8,
+        "staminaMult": 0.5,
+        "description": "Half Stamina cost"
+      },
+      "flawed": {
+        "label": "Flawed",
+        "weight": 8,
+        "qualityMult": 0.5,
+        "description": "Quality gains −50%"
+      }
+    },
+    "traits": {
+      "steady_hands": {
+        "label": "Steady Hands",
+        "description": "Wider timing zone (+30%).",
+        "zone": 0.3
+      },
+      "strong_arm": {
+        "label": "Strong Arm",
+        "description": "Hammer +20% Progress.",
+        "hammer": 0.2
+      },
+      "patient": {
+        "label": "Patient",
+        "description": "+25% Stamina.",
+        "stamina": 0.25
+      },
+      "perfectionist": {
+        "label": "Perfectionist",
+        "description": "Fold +15% Quality, but Fold costs 3 more Durability.",
+        "fold": 0.15,
+        "foldDurability": 3
+      },
+      "careful": {
+        "label": "Careful",
+        "description": "Durability costs −20%.",
+        "durability": -0.2
+      },
+      "inspired": {
+        "label": "Inspired",
+        "description": "Hot and Glowing come up twice as often.",
+        "lucky": 2
+      }
+    },
+    "addins": [
+      {
+        "id": "zone",
+        "label": "Zone material",
+        "material": "zone",
+        "amount": 5,
+        "quality": 80,
+        "description": "+80 starting Quality"
+      },
+      {
+        "id": "essence",
+        "label": "Magic Essence",
+        "material": "magic_essence",
+        "amount": 3,
+        "durability": 15,
+        "description": "+15 Durability"
+      },
+      {
+        "id": "prismatic",
+        "label": "Prismatic Shard",
+        "material": "prismatic_shard",
+        "amount": 1,
+        "quality": 150,
+        "description": "+150 starting Quality"
+      },
+      {
+        "id": "void",
+        "label": "Void Crystal",
+        "material": "void_crystal",
+        "amount": 1,
+        "quality": 100,
+        "durability": 20,
+        "description": "+100 starting Quality, +20 Durability"
+      }
+    ],
+    "inlayCost": {
+      "arcane_dust": [
+        4,
+        0.2
+      ],
+      "magic_essence": [
+        1,
+        0.05
+      ]
+    },
+    "tools": {
+      "names": {
+        "blacksmith": "Hammer",
+        "tailor": "Needle",
+        "leatherworker": "Awl",
+        "jeweler": "Loupe"
+      },
+      "tiers": [
+        {
+          "tier": 1,
+          "label": "Iron",
+          "building": 1,
+          "bonus": {
+            "progress": 0.05,
+            "quality": 0.05
+          },
+          "cost": {
+            "gold": 500,
+            "ore": 20,
+            "arcane_dust": 10
+          }
+        },
+        {
+          "tier": 2,
+          "label": "Steel",
+          "building": 2,
+          "bonus": {
+            "progress": 0.1,
+            "quality": 0.1
+          },
+          "cost": {
+            "gold": 3000,
+            "ore": 60,
+            "arcane_dust": 30,
+            "magic_essence": 5
+          }
+        },
+        {
+          "tier": 3,
+          "label": "Runed",
+          "building": 3,
+          "bonus": {
+            "progress": 0.15,
+            "quality": 0.15,
+            "zone": 0.1
+          },
+          "cost": {
+            "gold": 15000,
+            "ore": 150,
+            "magic_essence": 20,
+            "prismatic_shard": 3
+          }
+        },
+        {
+          "tier": 4,
+          "label": "Starforged",
+          "building": 4,
+          "bonus": {
+            "progress": 0.2,
+            "quality": 0.2,
+            "zone": 0.15,
+            "durability": 10
+          },
+          "cost": {
+            "gold": 60000,
+            "ore": 300,
+            "prismatic_shard": 10,
+            "void_crystal": 2
+          }
+        },
+        {
+          "tier": 5,
+          "label": "Ashen",
+          "building": 5,
+          "bonus": {
+            "progress": 0.25,
+            "quality": 0.25,
+            "zone": 0.2,
+            "durability": 15
+          },
+          "cost": {
+            "gold": 200000,
+            "ore": 600,
+            "prismatic_shard": 25,
+            "void_crystal": 6
+          }
+        }
+      ],
+      "bossDropChance": 0.04,
+      "dropExtras": [
+        "progress",
+        "quality",
+        "zone",
+        "durability"
+      ]
+    },
+    "durabilityPerBuildingLevel": 5
   }
 }

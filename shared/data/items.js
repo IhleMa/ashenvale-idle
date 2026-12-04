@@ -116,7 +116,8 @@ export function itemStats(item) {
   const mult = rarityById(item.rarity)?.mult || 1, lvl = item.level;
   const stats = {};
   const add = (k, v) => { stats[k] = (stats[k] || 0) + v; };
-  for (const [k, [b, per]] of Object.entries(base?.stats || {})) add(k, round(k, (b + per * lvl) * mult));
+  const sig = 1 + (item.signature?.bonus || 0); // crafter's signature (active crafting): stronger base stats
+  for (const [k, [b, per]] of Object.entries(base?.stats || {})) add(k, round(k, (b + per * lvl) * mult * sig));
   for (const [k, [b, per]] of Object.entries(item.uniqueStats || {})) add(k, round(k, b + per * lvl));
   for (const a of item.affixes || []) add(a.stat, affixValue(a, lvl));
   for (const k of Object.keys(stats)) if (PCT_STATS.has(k)) stats[k] = Math.round(stats[k] * 1000) / 1000;

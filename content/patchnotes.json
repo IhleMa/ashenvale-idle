@@ -3,8 +3,20 @@
     {
       "id": "2026-12-04",
       "date": "2026-12-04",
-      "title": "Druid rework, isometric town, new reroll window, boss cooldown & ember flames",
+      "title": "Active crafting, Druid rework, isometric town, new reroll window & more",
       "sections": [
+        {
+          "heading": "Active crafting",
+          "items": [
+            "Crafting is no longer a single button. A recipe goes on the building's workbench as a workpiece and you work it step by step: Progress must reach the goal, the Quality you build up decides the rarity (Rare 250, Epic 500, Legendary 750, Mythic 950; the quality tier sets the minimum), and Durability is spent by most actions.",
+            "Actions: Hammer (+Progress) and Fold (+Quality) play a timing strike — stop the marker in the glowing zone (Perfect ×1.5, Good ×1, Poor ×0.5). Polish, Mend, Quench (next 3 steps cost no Durability), Temper (next Fold ×2) and Inlay (choose an affix for the finished item) unlock with the worker's profession level.",
+            "Every step rolls a condition: Hot (Hammer ×1.5), Glowing (Fold and Polish ×2), Brittle (Durability costs ×2), Calm (half Stamina) or Flawed (Quality −50%).",
+            "Actions cost the worker's Stamina, which refills in 4 hours — Standard and Fine pieces usually take one sitting, Superior and Masterwork pieces several sessions. The piece waits on the workbench.",
+            "At 0 Durability a fully worked piece can still be finished; an unfinished one breaks and returns half the materials. Abandoning also returns half.",
+            "Quality 700+ adds the worker's signature (+5% base stats, name on the item), 850+ a socket.",
+            "Workers have a crafting trait (Steady Hands, Strong Arm, Patient, Perfectionist, Careful or Inspired), add-ins (zone material, Magic Essence, Prismatic Shard, Void Crystal) give a head start, and tools (forged at the building in 5 tiers, or rarely dropped by zone bosses with an extra bonus) add Progress, Quality, a wider timing zone or Durability."
+          ]
+        },
         {
           "heading": "Druid rework",
           "items": [

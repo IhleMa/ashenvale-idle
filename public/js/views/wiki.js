@@ -1,6 +1,7 @@
 // Wiki: game mechanics, classes, abilities, skill trees, ascendancies, statuses, items, town, expeditions and
 // zones — built live from the content files, so it always matches the game (including admin overrides).
 import { EMBER } from '/shared/embers.js';
+import { WP as CW } from '/shared/crafting.js';
 import { PINNACLE_BOSSES } from '/shared/pinnacle.js';
 import { morphed } from '../morph.js';
 import { esc } from '../ui.js';
@@ -195,6 +196,9 @@ function itemsPage() {
 function townPage() {
   return `<p>Buildings are upgraded with gold and materials and take time to build. The Town Hall's level is the maximum level of every other building.</p>
     ${Object.values(BUILDINGS).sort((a, b) => a.order - b.order).map(b => `<div class="wiki-sub" style="--sub-color:#c9a24a"><h4>${esc(b.name)} <span class="muted small">max level ${b.maxLevel}${b.unlockLevel ? ` · hero level ${b.unlockLevel}` : ''}</span></h4><p class="small">${esc(b.description)}</p><p class="small muted">At level 1: ${buildingEffects(b.id, 1).map(esc).join(' · ')}<br>At level ${b.maxLevel}: ${buildingEffects(b.id, b.maxLevel).map(esc).join(' · ')}</p></div>`).join('')}
+    <h3>Crafting</h3>
+    <p>Crafting buildings (Blacksmith, Tailor, Leatherworker, Jeweler) put a recipe on the <b>workbench</b> as a workpiece. Work it step by step: <b>Progress</b> must reach the goal before you can finish, the <b>Quality</b> you build up decides the rarity (Rare ${CW().rarityAt.rare}, Epic ${CW().rarityAt.epic}, Legendary ${CW().rarityAt.legendary}, Mythic ${CW().rarityAt.mythic}; the quality tier sets the minimum), a socket at ${CW().socketAt} and the worker's signature (+${Math.round(CW().signatureBonus * 100)}% base stats) at ${CW().signatureAt}. Most actions cost <b>Durability</b> — at 0 a fully worked piece can still be finished, an unfinished one breaks (half the materials back). Actions cost the worker's <b>Stamina</b>, which refills in ${CW().stamina.fullHours} hours, so Superior and Masterwork pieces take several sessions. Hammer and Fold play a <b>timing strike</b>: stop the marker in the glowing zone (Perfect ×${CW().strike.perfect}, Good ×${CW().strike.good}, Poor ×${CW().strike.poor}). Every step rolls a condition (Hot, Glowing, Brittle, Calm, Flawed) that changes what works best. Workers have a crafting trait, add-in materials give a head start, and <b>tools</b> (forged at the building or dropped by zone bosses) add Progress, Quality, a wider timing zone or Durability.</p>
+    <table class="wiki-table"><tr><th>Action</th><th>Effect</th><th>Unlocks at profession level</th></tr>${Object.values(CW().actions).map(a => `<tr><td><b>${esc(a.label)}</b>${a.strike ? ' <small class="muted">timing strike</small>' : ''}</td><td class="small">${esc(a.description)}</td><td>${a.prof}${a.building ? ` (building ${a.building})` : ''}</td></tr>`).join('')}</table>
     <h3>Materials</h3><table class="wiki-table"><tr><th>Material</th><th>Source</th></tr>${Object.values(MATERIALS).sort((a, b) => (a.order || 0) - (b.order || 0)).map(m => `<tr><td>${esc(m.glyph || '')} ${esc(m.name)}</td><td class="small">${esc(m.description || '')}</td></tr>`).join('')}</table>`;
 }
 

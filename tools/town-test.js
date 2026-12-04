@@ -58,7 +58,7 @@ ok(/Camp level/.test(e), 'destination gated by camp level');
 p.town.materials = { metal_scrap: 999, leather_scrap: 999, cloth_scrap: 999, ore: 999, gem_fragment: 999, herb: 999, arcane_dust: 999, magic_essence: 99, prismatic_shard: 99, void_crystal: 99 };
 // blacksmith craft
 for (const b of ['blacksmith', 'enchanter', 'alchemy_lab']) { p.town.buildings[b].level = 1; p.town.buildings[b].upgrade = null; }
-e = tryErr(() => TL.craft(p, { buildingId: 'blacksmith', baseId: 'sword', level: 10 }, 20));
+e = tryErr(() => TL.craftStart(p, { buildingId: 'blacksmith', baseId: 'sword', level: 10 }, 20));
 ok(/Assign/.test(e), 'craft needs worker: ' + e);
 const smith = Object.values(p.characters).filter(c => !c.isMain)[1];
 smith.profession = { id: 'blacksmithing', level: 10, xp: 0 };
@@ -67,11 +67,17 @@ TL.assignWorker(p, { buildingId: 'blacksmith', charId: smith.id });
 ok(!p.parties[0].members.includes(smith.id) && !L.activePartyChars(p).some(c => c.id === smith.id), 'worker leaves the party and cannot fight');
 e = tryErr(() => L.setParty(p, { index: 0, members: [p.heroId, smith.id] }));
 ok(/working/.test(e), 'cannot put a worker back in the party: ' + e);
-e = tryErr(() => TL.craft(p, { buildingId: 'blacksmith', baseId: 'staff', level: 10 }, 20));
+e = tryErr(() => TL.craftStart(p, { buildingId: 'blacksmith', baseId: 'staff', level: 10 }, 20));
 ok(/can't make/.test(e), 'wrong recipe rejected');
-e = tryErr(() => TL.craft(p, { buildingId: 'blacksmith', baseId: 'sword', level: 30 }, 20));
+e = tryErr(() => TL.craftStart(p, { buildingId: 'blacksmith', baseId: 'sword', level: 30 }, 20));
 ok(/Item level/.test(e), 'level cap enforced: ' + e);
-const c = TL.craft(p, { buildingId: 'blacksmith', baseId: 'sword', level: 12 }, 20);
+TL.craftStart(p, { buildingId: 'blacksmith', baseId: 'sword', level: 12 }, 20);
+for (let i = 0; i < 30 && p.town.workpieces.blacksmith && p.town.workpieces.blacksmith.progress < p.town.workpieces.blacksmith.goal; i++) {
+  const r = TL.craftAct(p, { buildingId: 'blacksmith', action: 'hammer' });
+  TL.craftStrike(p, { buildingId: 'blacksmith', t: 0 });
+  void r;
+}
+const c = TL.craftFinish(p, { buildingId: 'blacksmith' });
 ok(c.item.level === 12 && c.item.baseId === 'sword', `crafted ${c.item.name} (${c.item.rarity})`);
 // reforge
 const old = generateItem(rng, 3, { baseId: 'plate_chest', rarity: 'rare' });
