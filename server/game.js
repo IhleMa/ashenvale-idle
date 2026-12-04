@@ -14,7 +14,8 @@ import { Rankings } from './rankings.js';
 import { COSMETICS, COSMETIC_KINDS, cosmetic, ownsCosmetic, publicCosmetics } from '../shared/data/cosmetics.js';
 import { Arena } from './arena.js';
 import { Pinnacle } from './pinnacle.js';
-import { ASHEN, isAshen, zoneOpen, ashenScale } from '../shared/difficulty.js';
+import { ASHEN, isAshen, zoneOpen, ashenScale, bossCooldownLeft, startBossCooldown, fmtCooldown } from '../shared/difficulty.js';
+import { ENEMIES } from '../shared/data/enemies.js';
 import { PINNACLE, PINNACLE_BOSSES, pinnacleWaves, pinnacleScale, pinnacleState } from '../shared/pinnacle.js';
 import { AuctionHouse } from './auction.js';
 import { adminActions } from './admin.js';
@@ -555,6 +556,7 @@ export class Game {
       const difficulty = d.difficulty === undefined ? s.player.difficulty || 'normal' : isAshen(d.difficulty) ? 'ashen' : 'normal';
       if (!ZONES[zoneId] || !zoneOpen(s.player, zoneId, difficulty)) fail('Zone locked');
       const g = this.leaderGroup(s.player);
+      this.checkBossCooldown(g ? this.groupPlayers(g) : [s.player], zoneId, difficulty);
       if (g) { this.setGroupNext(g, { kind: 'boss', zoneId, difficulty }); return; }
       this.abortSolo(s);
       s.solo = { next: { kind: 'boss', zoneId, difficulty }, restUntil: 0 };
@@ -721,6 +723,16 @@ export class Game {
   // Every fight except the Arena is built here: alone (session.solo, the player's active party) or as a group
   // (group.battle: every online member's line-up together — zones, zone bosses, rifts, co-op encounters and
   // pinnacle bosses alike). players[0] decides (the leader). lineup: { playerId: [characters] }.
+  // a zone boss can't be fought while anyone in the fight still has it on cooldown
+  checkBossCooldown(players, zoneId, difficulty) {
+    const now = Date.now();
+    const busy = players.map(p => ({ p, left: bossCooldownLeft(p, zoneId, difficulty, now) })).filter(x => x.left > 0).sort((a, b) => b.left - a.left);
+    if (!busy.length) return;
+    const boss = ENEMIES[ZONES[zoneId]?.boss]?.name || 'This boss';
+    const who = players.length > 1 ? ` for ${busy.map(x => x.p.name).join(', ')}` : '';
+    fail(`${boss} can be challenged again in ${fmtCooldown(busy[0].left)}${who}`);
+  }
+
   buildFight(next, players, lineup, { group = false, order = null } = {}) {
     players = players.filter(p => lineup[p.id]?.length);
     const allChars = players.flatMap(p => lineup[p.id]);
@@ -770,6 +782,10 @@ export class Game {
       fight.kind = boss ? 'boss' : 'idle';
       fight.zoneId = zone.id;
       fight.difficulty = ashen ? 'ashen' : 'normal';
+      if (boss) { // every boss fight (won or lost) starts the boss cooldown for everyone in it
+        this.checkBossCooldown(players, zone.id, fight.difficulty);
+        for (const p of players) { startBossCooldown(p, zone.id, fight.difficulty); const ses = this.sessions.get(p.id); if (ses) this.markDirty(ses); else this.store.savePlayerSoon(p); }
+      }
       fight.battle = createBattle({
         seed: randomSeed(), allies, waves: boss ? bossWaves(zone.id, heroLevel, { fixedLevel }) : idleWaves(zone.id, heroLevel, rng, allChars.length, { fixedLevel, enemiesPerFight: ashen ? ASHEN.enemiesPerFight : null, mixed: ashen }),
         scale,

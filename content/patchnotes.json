@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "id": "2026-12-04",
+      "date": "2026-12-04",
+      "title": "Boss cooldown",
+      "sections": [
+        {
+          "heading": "Combat",
+          "items": [
+            "Zone bosses now have a 10-minute cooldown. Every boss fight, won or lost, locks that boss for 10 minutes; Normal and Ashen count separately. The Challenge Boss button shows the time left.",
+            "In a group, the boss can't be challenged while any member still has it on cooldown, and a boss fight puts every member on cooldown."
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-12-03",
       "date": "2026-12-03",
       "title": "Ember rerolling",

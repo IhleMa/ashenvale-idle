@@ -1,5 +1,6 @@
 {
-  "_about": "Zone settings. Every zone is its own file in this folder; co-op encounters are in content/coop/. Each zone has its own material (zone.material) that drops there: materialDrops = chance per normal/elite kill, and the amount a boss drops. Unique and set items with \"zones\": [...] only drop in those zones (rifts count as the zone they are themed on). ashen: the Ashen difficulty — every zone again, opened by the last Normal boss and then boss by boss. Its enemies are all level \"level\", in packs of enemiesPerFight; zones[id] scales their health and damage (boss: the zone boss fight). rewardMult multiplies XP and gold, lootBoost and lootMult improve the loot, and only Ashen drops can roll the T0 affix tier (items/_settings.json affixTiers, \"exclusive\": \"ashen\").",
+  "_about": "Zone settings. Every zone is its own file in this folder; co-op encounters are in content/coop/. Each zone has its own material (zone.material) that drops there: materialDrops = chance per normal/elite kill, and the amount a boss drops. Unique and set items with \"zones\": [...] only drop in those zones (rifts count as the zone they are themed on). ashen: the Ashen difficulty — every zone again, opened by the last Normal boss and then boss by boss. Its enemies are all level \"level\", in packs of enemiesPerFight; zones[id] scales their health and damage (boss: the zone boss fight). rewardMult multiplies XP and gold, lootBoost and lootMult improve the loot, and only Ashen drops can roll the T0 affix tier (items/_settings.json affixTiers, \"exclusive\": \"ashen\"). bossCooldownMinutes: after a zone boss fight starts (won or lost), that boss (per zone and difficulty) can't be challenged again for this long; in a group every member gets the cooldown and the group can't start the boss while any member has it.",
+  "bossCooldownMinutes": 10,
   "bossWaveEscorts": 1,
   "materialDrops": {
     "normal": 0.02,
@@ -29,16 +30,16 @@
         "bossDamage": 7.1
       },
       "mirefen_marsh": {
-        "hp": 10.0,
-        "damage": 10.0,
+        "hp": 10,
+        "damage": 10,
         "bossHp": 5.5,
         "bossDamage": 5.5
       },
       "emberfall_caverns": {
         "hp": 11.9,
         "damage": 11.9,
-        "bossHp": 5.0,
-        "bossDamage": 5.0
+        "bossHp": 5,
+        "bossDamage": 5
       },
       "sunscorch_dunes": {
         "hp": 13.3,
@@ -49,8 +50,8 @@
       "sunken_temple": {
         "hp": 15.4,
         "damage": 15.4,
-        "bossHp": 9.0,
-        "bossDamage": 9.0
+        "bossHp": 9,
+        "bossDamage": 9
       },
       "frostpeak": {
         "hp": 21.2,

@@ -1,5 +1,5 @@
 // Combat view: live, server-driven battle display (presentation only — all math happens on the server).
-import { ASHEN } from '/shared/difficulty.js';
+import { ASHEN, bossCooldownLeft, fmtCooldown } from '/shared/difficulty.js';
 import { PINNACLE_BOSSES } from '/shared/pinnacle.js';
 import { morphed } from '../morph.js';
 import { parseGemKey, gemName } from '/shared/gems.js';
@@ -30,6 +30,15 @@ let root = null;
 let filter = loadFilter();
 let meterDirty = true;
 let meterTimer = null;
+// the boss cooldown of the current zone and difficulty (shared/difficulty.js)
+const bossLeft = () => { const p = state.player; return p ? bossCooldownLeft(p, p.zone, p.difficulty, Date.now()) : 0; };
+const bossLabel = () => { const ms = bossLeft(); return ms ? `☠ Boss in ${fmtCooldown(ms)}` : '☠ Challenge Boss'; };
+function tickBossButton() {
+  const b = root?.querySelector('[data-boss]');
+  if (!b) return;
+  const label = bossLabel();
+  if (b.textContent !== label) { b.textContent = label; b.disabled = !!bossLeft(); }
+}
 const MAX_LOG = 800;
 const MAX_LOG_DOM = 400;
 
@@ -282,7 +291,7 @@ function headerHtml(k, b) {
   const open = z => (ashen ? (p.ashenZones || []).includes(z.id) : p.unlockedZones.includes(z.id));
   const diffSel = (p.ashenZones || []).length ? `<select data-difficulty aria-label="Difficulty" class="${ashen ? 'diff-ashen' : ''}" ${tipAttr(`<b>${esc(ASHEN.name)}</b>: every zone again — all enemies level ${ASHEN.level} and much stronger, ×${ASHEN.rewardMult} XP and gold, more and better loot, and only here items can roll the <b>T0</b> affix tier. Each ${esc(ASHEN.name)} boss opens the next ${esc(ASHEN.name)} zone.`)}><option value="normal" ${ashen ? '' : 'selected'}>Normal</option><option value="ashen" ${ashen ? 'selected' : ''}>🔥 ${esc(ASHEN.name)}</option></select>` : '';
   const zoneControls = () => `${diffSel}<select data-zone aria-label="Zone">${zones.map(z => `<option value="${z.id}" ${z.id === p.zone ? 'selected' : ''} ${open(z) ? '' : 'disabled'}>${ashen ? `${esc(ASHEN.name)} ` : ''}${esc(z.name)} (Lv ${ashen ? ASHEN.level : `${z.levelRange[0]}–${z.levelRange[1]}`})${open(z) ? '' : ' 🔒'}</option>`).join('')}</select>
-      <button class="btn danger" data-boss ${tipAttr(`Challenge <b>${esc(ENEMIES[zone.boss].name)}</b>${ashen ? ` on ${esc(ASHEN.name)}` : ''}. Defeating the boss unlocks the next ${ashen ? `${esc(ASHEN.name)} ` : ''}zone.`)}>☠ Challenge Boss</button>`;
+      <button class="btn danger" data-boss ${bossLeft() ? 'disabled' : ''} ${tipAttr(`Challenge <b>${esc(ENEMIES[zone.boss].name)}</b>${ashen ? ` on ${esc(ASHEN.name)}` : ''}. Defeating the boss unlocks the next ${ashen ? `${esc(ASHEN.name)} ` : ''}zone.<br><span class="muted">After each boss fight, won or lost, this boss can't be challenged again for a while (in a group: by anyone in it).</span>`)}>${bossLabel()}</button>`;
   if (b?.meta?.kind === 'pinnacle') {
     const def = PINNACLE_BOSSES[b.meta.bossId];
     return `<div class="combat-title"><h2>🏔 ${esc(b.meta.title)}</h2><span class="muted">${esc(def?.summary || '')}</span></div>
@@ -603,7 +612,7 @@ export const combatView = {
       if (e.target.closest('[data-meter-reset]')) { meters[shown()].session = createMeter('Session'); renderMeter(); return; }
       if (e.target.closest('[data-meter-close]')) { meterUI.selected = null; renderMeter(); }
     });
-    meterTimer = setInterval(() => { if (meterDirty && root) renderMeter(); }, 500);
+    meterTimer = setInterval(() => { if (meterDirty && root) renderMeter(); tickBossButton(); }, 500);
     build();
   },
   unmount() { root = null; clearInterval(meterTimer); },

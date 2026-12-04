@@ -29,3 +29,18 @@ export function nextAshenZone(zoneId) {
 export function zoneOpen(p, zoneId, difficulty) {
   return isAshen(difficulty) ? (p.ashenZones || []).includes(zoneId) : (p.unlockedZones || []).includes(zoneId);
 }
+
+// Zone bosses have a cooldown per zone and difficulty (content/zones/_settings.json "bossCooldownMinutes"),
+// started by every boss fight, won or lost. p.bossCooldowns = { "<zoneId>:<difficulty>": until (ms) }.
+export const bossCooldownMs = () => Math.max(0, Number(CONTENT.zones.bossCooldownMinutes ?? 10)) * 60000;
+const cdKey = (zoneId, difficulty) => `${zoneId}:${isAshen(difficulty) ? 'ashen' : 'normal'}`;
+export function bossCooldownLeft(p, zoneId, difficulty, now = Date.now()) {
+  return Math.max(0, (p?.bossCooldowns?.[cdKey(zoneId, difficulty)] || 0) - now);
+}
+export function startBossCooldown(p, zoneId, difficulty, now = Date.now()) {
+  const ms = bossCooldownMs();
+  if (!ms) return;
+  p.bossCooldowns = Object.fromEntries(Object.entries(p.bossCooldowns || {}).filter(([, t]) => t > now)); // drop expired ones
+  p.bossCooldowns[cdKey(zoneId, difficulty)] = now + ms;
+}
+export const fmtCooldown = ms => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
