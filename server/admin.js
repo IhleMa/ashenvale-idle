@@ -289,6 +289,19 @@ export function adminActions(game) {
       admins.audit(s.player.name, 'xp_boost', acc.username, mult > 1 ? `×${mult}${hours ? ` for ${hours} h` : ' until removed'}` : 'removed');
       return { xpBoost: p.xpBoost || null };
     },
+    // an ember flame on a player's screen (d.id) or on everyone's who is online (d.all); amount: embers it gives (empty = random)
+    admin_spawn_flame(s, d) {
+      const amount = d.amount === '' || d.amount == null ? null : Math.max(1, Math.min(100000, Math.floor(Number(d.amount) || 0))) || null;
+      let n = 0, who;
+      if (d.all) { for (const id of game.sessions.keys()) if (!game.bots?.isBot(id) && game.spawnFlameFor(id, { amount, by: s.player.name })) n++; who = 'everyone online'; }
+      else {
+        const { acc } = loadById(d.id);
+        if (!game.spawnFlameFor(acc.id, { amount, by: s.player.name })) fail(`${acc.username} is not online`);
+        n = 1; who = acc.username;
+      }
+      admins.audit(s.player.name, 'spawn_flame', who, `${n} flame${n === 1 ? '' : 's'}${amount ? `, ${amount} embers each` : ''}`);
+      return { spawned: n };
+    },
     admin_reset_password(s, d) {
       const { acc } = loadById(d.id);
       const pw = crypto.randomBytes(6).toString('base64url');

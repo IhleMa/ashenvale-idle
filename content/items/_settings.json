@@ -717,6 +717,18 @@
       ]
     },
     "shopDailyCap": 300,
-    "autoMaxTries": 20000
+    "autoMaxTries": 20000,
+    "flames": {
+      "_about": "Ember flames: while a player is online, a flame appears at a random spot on their screen every intervalMinutes [min,max] and stays visibleSeconds; clicking it gives amount [min,max] embers of the hero's level. Admins can spawn one for a player or everyone online.",
+      "intervalMinutes": [
+        20,
+        40
+      ],
+      "visibleSeconds": 30,
+      "amount": [
+        20,
+        60
+      ]
+    }
   }
 }

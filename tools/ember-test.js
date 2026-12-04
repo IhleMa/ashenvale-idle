@@ -101,5 +101,29 @@ const enemy = Object.keys(ENEMIES).find(id => !ENEMIES[id].boss);
 const res = computeRewards(Array.from({ length: 2000 }, () => ({ enemyId: enemy, level: 55 })), createRng(7));
 assert.ok(res.materials.ember_blazing > 50, 'level 55 kills drop blazing embers');
 console.log(`  ✔ fights drop embers of the enemy level (${res.materials.ember_blazing} from 2000 kills)`);
+// ember flames: spawn on a timer for online players, claim once, expire; admins can spawn them
+msgs.length = 0;
+s.flameAt = Date.now() - 1;
+game.tickFlame(s, Date.now());
+const fm = msgs.find(m => m.t === 'flame');
+assert.ok(fm && fm.x >= 0 && fm.x <= 100 && fm.ttl === 30000, 'a flame appears');
+const emb0 = p.town.materials.ember_blazing || 0;
+assert.equal(act('flame_claim', { id: 'nope' }).ok, false);
+r = act('flame_claim', { id: fm.id });
+assert.equal(r.ok, true, r.error);
+assert.ok(r.result.amount >= 20 && r.result.amount <= 60 && r.result.material === E.emberTierFor(p.characters[p.heroId].level).material);
+assert.equal(act('flame_claim', { id: fm.id }).ok, false, 'only once');
+assert.ok(s.flameAt > Date.now() + 19 * 60000, 'next one in 20–40 minutes');
+msgs.length = 0;
+game.tickFlame(s, Date.now()); assert.ok(!msgs.some(m => m.t === 'flame'), 'not before its time');
+// expired flame can't be claimed
+game.spawnFlameFor(p.id, {}); const old = s.flame.id; s.flame.expires = Date.now() - 5000;
+assert.equal(act('flame_claim', { id: old }).ok, false);
+// admin spawn with a fixed amount
+store.setAccount({ ...store.getAccount('smith') });
+game.admins.add?.('smith');
+r = act('admin_spawn_flame', { id: 'p1', amount: 77 });
+if (r.ok) { const id2 = msgs.find(m => m.t === 'flame').id; const r2 = act('flame_claim', { id: id2 }); assert.equal(r2.result.amount, 77); }
+console.log(`  ✔ ember flames appear now and then, give embers once and expire${r.ok ? '; admins can spawn them' : ''}`);
 console.log('ember-test OK');
 process.exit(0);

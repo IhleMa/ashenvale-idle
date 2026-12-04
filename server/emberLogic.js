@@ -104,3 +104,38 @@ export function buy(p, { material, count }, now = Date.now()) {
   p.town.materials[t.material] = (p.town.materials[t.material] || 0) + n;
   return { bought: n, gold, left: s.cap - p.emberShop.bought };
 }
+
+// ---- ember flames: a clickable flame that pops up on an online player's screen now and then (state on the session)
+const FLAMES = () => ({ intervalMinutes: [20, 40], visibleSeconds: 30, amount: [20, 60], ...(E.EMBER().flames || {}) });
+const between = ([a, b]) => a + Math.random() * (b - a);
+export const nextFlameAt = (now = Date.now()) => now + between(FLAMES().intervalMinutes) * 60000;
+
+// a new flame for this session (amount: fixed by an admin, else rolled on claim); returns the message for the client
+export function spawnFlame(s, { amount = null, by = null, now = Date.now() } = {}) {
+  const F = FLAMES();
+  s.flame = {
+    id: Math.random().toString(36).slice(2, 10),
+    expires: now + F.visibleSeconds * 1000,
+    x: Math.round(8 + Math.random() * 84), y: Math.round(12 + Math.random() * 76), // percent of the screen, off the edges
+    amount: amount == null ? null : Math.max(1, Math.min(100000, Math.floor(Number(amount) || 1))),
+    by,
+  };
+  return { t: 'flame', id: s.flame.id, x: s.flame.x, y: s.flame.y, ttl: F.visibleSeconds * 1000, by };
+}
+
+export function claimFlame(s, { id }, now = Date.now()) {
+  const f = s.flame;
+  if (!f || f.id !== String(id || '')) fail('The flame is gone');
+  if (now > f.expires + 2000) { s.flame = null; fail('The flame went out'); }
+  s.flame = null;
+  s.flameAt = nextFlameAt(now);
+  const p = s.player;
+  const level = p.characters?.[p.heroId]?.level || 1;
+  const t = E.emberTierFor(level);
+  if (!t || !p.town) fail('Embers are not available yet');
+  const F = FLAMES();
+  const n = f.amount ?? Math.round(between(F.amount));
+  p.town.materials[t.material] = (p.town.materials[t.material] || 0) + n;
+  p.stats.flamesCaught = (p.stats.flamesCaught || 0) + 1;
+  return { material: t.material, name: MATERIALS[t.material]?.name || t.material, amount: n };
+}

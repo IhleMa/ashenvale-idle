@@ -446,6 +446,7 @@ export class Game {
       this.questDone(s.player, Q.track(s.player, 'craft', 1));
       return r;
     },
+    flame_claim(s, d) { return EL.claimFlame(s, { id: d.id }); },
     ember_buy(s, d) { return EL.buy(s.player, { material: d.material, count: d.count }); },
 
     // ---- quests
@@ -984,6 +985,20 @@ export class Game {
     };
   }
 
+  // ember flames: now and then a clickable flame shows up for players who are online (not bots or sandbox copies)
+  tickFlame(s, now) {
+    if (s.sandbox || this.bots?.isBot(s.player.id) || !s.player.heroId || ![...s.sockets].some(ws => ws.readyState === 1)) return;
+    if (s.flame && now > s.flame.expires + 2000) { s.flame = null; s.flameAt = EL.nextFlameAt(now); }
+    if (!s.flameAt) s.flameAt = EL.nextFlameAt(now);
+    if (!s.flame && now >= s.flameAt) this.sendTo(s.player.id, EL.spawnFlame(s, { now }));
+  }
+  spawnFlameFor(playerId, opts) {
+    const s = this.sessions.get(playerId);
+    if (!s || s.sandbox || !s.player.heroId || ![...s.sockets].some(ws => ws.readyState === 1)) return false;
+    this.sendTo(playerId, EL.spawnFlame(s, opts));
+    return true;
+  }
+
   tick() {
     const now = Date.now();
     if (!this.lastAuctionSweep || now - this.lastAuctionSweep > 30000) { this.lastAuctionSweep = now; this.auction.sweepExpired(); }
@@ -992,6 +1007,7 @@ export class Game {
       for (const s of this.sessions.values()) {
         const fresh = Q.ensureQuests(s.player, now);
         if (fresh.daily || fresh.weekly) { this.toast(s.player.id, `📜 New ${fresh.daily ? 'daily' : 'weekly'} quests are available!`, 'info'); this.markDirty(s); }
+        this.tickFlame(s, now);
         if (!s.player.town) continue;
         for (const d of TL.finishConstructions(s.player, now)) { this.toast(s.player.id, `🏗 ${d.name} upgraded to level ${d.level}!`, 'success'); this.markDirty(s); }
         for (const ex of XL.newlyReturned(s.player, now)) { this.toast(s.player.id, `🧭 Your expedition to ${EXPEDITIONS[ex.destId]?.name} has returned — claim the rewards!`, 'success'); this.markDirty(s); }

@@ -8,6 +8,7 @@ import { loadAssets, portrait } from './assets.js';
 import { esc, fmt, toast, modal, run, initTooltips, duration, bar, framed, heroNameHtml } from './ui.js';
 import { xpToNext, CONFIG } from '/shared/config.js';
 import { initPwa } from './pwa.js';
+import './flames.js';
 import { initTutorial, renderTutorial, isViewVisible, visibleKey } from './tutorial.js';
 import { CLASSES } from '/shared/data/classes.js';
 import { replaceContent, CONTENT } from '/shared/content.js';

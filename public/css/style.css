@@ -1614,3 +1614,22 @@ select.diff-ashen { border-color: #ff6a3d; color: #ffb08a; box-shadow: 0 0 6px r
 .ember-row, .ember-targets .chip-check { justify-content: flex-start; }
 .ember-row input, .ember-targets input { width: auto; margin: 0; flex: none; }
 .ember-targets .chip-check { white-space: nowrap; padding: 2px 8px; border-radius: 12px; background: rgba(255, 255, 255, .04); }
+
+/* ember flames (public/js/flames.js) */
+.ember-flame { position: fixed; z-index: 9000; width: 64px; height: 64px; margin: -32px 0 0 -32px; padding: 0; border: 0; background: none; cursor: pointer; animation: ember-in .4s ease-out; }
+.ember-flame-icon { position: relative; display: block; font-size: 40px; line-height: 64px; text-align: center; transform-origin: 50% 85%; filter: drop-shadow(0 0 8px #ff8c2a); animation: ember-flicker .9s ease-in-out infinite, ember-hue 2.4s ease-in-out infinite; }
+.ember-spark { position: absolute; left: 50%; top: 40%; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #ffd36a; box-shadow: 0 0 6px #ff8c2a; opacity: 0; animation: ember-spark var(--sd, 1.2s) ease-out var(--sdelay, 0s) infinite; }
+.ember-flame-glow { position: absolute; inset: 4px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 176, 46, .55), rgba(255, 90, 20, .15) 55%, transparent 70%); animation: ember-pulse 1.2s ease-in-out infinite; }
+.ember-flame::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: -4px; height: 3px; border-radius: 2px; background: #ff8c2a; transform-origin: left; animation: ember-timer var(--ttl, 30s) linear forwards; }
+.ember-flame:hover .ember-flame-glow { inset: -4px; }
+.ember-flame.caught { animation: ember-caught .5s ease-out forwards; pointer-events: none; }
+.ember-flame.gone { animation: ember-gone .6s ease-in forwards; pointer-events: none; }
+@keyframes ember-in { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes ember-flicker { 0% { transform: scale(1, 1) rotate(-3deg); } 25% { transform: scale(.96, 1.1) rotate(2deg); } 50% { transform: scale(1.05, .95) rotate(-1deg); } 75% { transform: scale(.98, 1.12) rotate(4deg); } 100% { transform: scale(1, 1) rotate(-3deg); } }
+@keyframes ember-hue { 0%, 100% { filter: drop-shadow(0 0 8px #ff8c2a) brightness(1); } 50% { filter: drop-shadow(0 0 16px #ffb02e) brightness(1.2); } }
+@keyframes ember-spark { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--sx, 0), -46px) scale(.3); } }
+@keyframes ember-pulse { 0%, 100% { transform: scale(.85); opacity: .7; } 50% { transform: scale(1.15); opacity: 1; } }
+@keyframes ember-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes ember-caught { to { transform: scale(2.2) translateY(-20px); opacity: 0; } }
+@keyframes ember-gone { to { transform: scale(.3); opacity: 0; filter: grayscale(1); } }
+@media (prefers-reduced-motion: reduce) { .ember-flame, .ember-flame-icon, .ember-flame-glow, .ember-spark { animation: none; } }

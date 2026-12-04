@@ -101,6 +101,10 @@ function dashboardHtml() {
           <button class="btn primary small" data-send-broadcast>Send to all players</button></div>
         <h3>Active announcements</h3>
         ${(o.announcements || []).map(a => `<div class="admin-ann"><div><div class="small"><b>${esc(a.from)}</b> <span class="muted">${new Date(a.at).toLocaleString()} · ${a.expiresAt ? 'expires in ' + duration((a.expiresAt - Date.now()) / 1000) : 'until deleted'}</span></div><div class="ann-text">${esc(a.text)}</div></div><button class="btn tiny danger" data-del-ann="${esc(a.id)}">Delete</button></div>`).join('') || '<p class="muted small">None.</p>'}
+        <h3>🔥 Ember flame</h3>
+        <p class="muted small">A flame pops up on every online player's screen; clicking it gives embers of their hero's level.</p>
+        <div class="row gap"><label class="small">Embers each <input type="number" data-flame-all-amount min="1" placeholder="random" style="width:100px"></label>
+          <button class="btn small" data-flame-all>Spawn for everyone online</button></div>
         <h3>Online</h3><p class="small">${o.onlineNames.map(esc).join(', ') || '<span class="muted">nobody</span>'}</p>
         <h3>Admins</h3><p class="small">${o.admins.map(esc).join(', ')}</p>
         <p class="faint small">Add admins with the console command <code>admin add &lt;username&gt;</code> or the ADMIN_USERS server variable.</p>
@@ -193,6 +197,12 @@ async function openPlayer(id, root) {
       <button class="btn primary small" data-boost>Set boost</button>
       ${pl.xpBoost ? '<button class="btn small ghost danger" data-unboost>Remove</button>' : ''}
       <span class="muted small">Multiplies all XP from fights (also offline) and expeditions — for trying out classes.</span>
+    </div>
+    <div class="admin-give">
+      <span>🔥 Ember flame</span>
+      <label class="inline">Embers <input type="number" data-flame-amount min="1" placeholder="random" style="width:100px"></label>
+      <button class="btn small" data-flame>Spawn flame</button>
+      <span class="muted small">Pops up on their screen if they are online; clicking it gives embers of their hero's level.</span>
     </div>` : ''}
 
     <h3>Moderation</h3>
@@ -245,6 +255,7 @@ async function openPlayer(id, root) {
       }
       return;
     }
+    if ('flame' in t.dataset) { await run(act('admin_spawn_flame', { id, amount: q('[data-flame-amount]').value }), '🔥 Flame spawned.'); return; }
     if ('boost' in t.dataset || 'unboost' in t.dataset) {
       const r = await run(act('admin_xp_boost', { id, mult: 'unboost' in t.dataset ? 1 : Number(q('[data-b-mult]').value) || 1, hours: Number(q('[data-b-hours]').value) }), 'unboost' in t.dataset ? 'XP boost removed.' : 'XP boost set.');
       if (r !== undefined) { m.close(); openPlayer(id, root); loadPlayers(root); }
@@ -321,6 +332,11 @@ export const adminView = {
         return;
       }
       if (sg && 'suggDel' in t.dataset) { if (await confirmBox('Delete this suggestion?', 'Delete') && await run(act('admin_suggestion_delete', { id: sg })) !== undefined) loadSuggestions(root); return; }
+      if ('flameAll' in t.dataset) {
+        const r = await run(act('admin_spawn_flame', { all: true, amount: root.querySelector('[data-flame-all-amount]').value }));
+        if (r) toast(`🔥 Spawned ${r.spawned} flame${r.spawned === 1 ? '' : 's'}.`, 'success');
+        return;
+      }
       if ('sendBroadcast' in t.dataset) {
         const ta = root.querySelector('[data-broadcast]');
         const hours = Number(root.querySelector('[data-ann-hours]').value);

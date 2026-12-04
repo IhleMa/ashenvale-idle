@@ -3,13 +3,20 @@
     {
       "id": "2026-12-04",
       "date": "2026-12-04",
-      "title": "Boss cooldown",
+      "title": "Boss cooldown & ember flames",
       "sections": [
         {
           "heading": "Combat",
           "items": [
             "Zone bosses now have a 10-minute cooldown. Every boss fight, won or lost, locks that boss for 10 minutes; Normal and Ashen count separately. The Challenge Boss button shows the time left.",
             "In a group, the boss can't be challenged while any member still has it on cooldown, and a boss fight puts every member on cooldown."
+          ]
+        },
+        {
+          "heading": "Ember flames",
+          "items": [
+            "Now and then, while you are online, a flickering ember flame drifts across a random spot of your screen. Catch it within 30 seconds to get 20–60 embers of your hero's level. One appears every 20–40 minutes.",
+            "Admins can spawn a flame for one player or for everyone online, optionally with a fixed amount of embers."
           ]
         }
       ]
