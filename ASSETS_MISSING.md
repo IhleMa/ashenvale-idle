@@ -1,22 +1,22 @@
 # Missing assets
 
-**557 of 557** images still missing (469 recommended, 88 optional).
+**604 of 604** images still missing (492 recommended, 112 optional).
 Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, sizes and naming rules. Drop files into `public/assets/<folder>/`
 (any of .png, .webp, .jpg, .jpeg, .gif, .svg, .avif).
 
 | Section | Missing |
 |---|---|
 | [Class icons](#class-icons) | 13 |
-| [Abilities](#abilities) | 172 |
+| [Abilities](#abilities) | 176 |
 | [Minions (Summoner)](#minions-summoner) | 6 |
 | [Item bases](#item-bases) | 26 |
-| [Enemies & bosses](#enemies--bosses) | 53 |
-| [Status effects](#status-effects) | 101 |
+| [Enemies & bosses](#enemies--bosses) | 62 |
+| [Status effects](#status-effects) | 108 |
 | [Zone backgrounds](#zone-backgrounds) | 13 |
 | [Co-op encounter art](#co-op-encounter-art) | 4 |
 | [Achievements](#achievements) | 16 |
 | [Town buildings](#town-buildings) | 10 |
-| [Materials](#materials) | 22 |
+| [Materials](#materials) | 25 |
 | [Professions](#professions) | 8 |
 | [Gems](#gems) | 11 |
 | [Elixirs](#elixirs) | 5 |
@@ -24,11 +24,13 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 | [Interface](#interface) | 2 |
 | [Default portraits (optional)](#default-portraits-optional) | 13 |
 | [Minion abilities (optional)](#minion-abilities-optional) | 3 |
-| [Enemy abilities (optional)](#enemy-abilities-optional) | 21 |
-| [Unique items (optional)](#unique-items-optional) | 19 |
+| [Enemy abilities (optional)](#enemy-abilities-optional) | 27 |
+| [Unique items (optional)](#unique-items-optional) | 26 |
 | [Set pieces (optional)](#set-pieces-optional) | 20 |
 | [Empty equipment slots (optional)](#empty-equipment-slots-optional) | 8 |
 | [Skill tree nodes (optional)](#skill-tree-nodes-optional) | 4 |
+| [Town map (optional)](#town-map-optional) | 10 |
+| [Town map background (optional)](#town-map-background-optional) | 1 |
 
 ## Class icons
 
@@ -57,6 +59,7 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 - [ ] `abilities/rejuvenation.png` — Rejuvenation (Druid)
 - [ ] `abilities/shield_slam.png` — Shield Slam (Sentinel)
 - [ ] `abilities/temporal_bolt.png` — Temporal Bolt (Chronomancer)
+- [ ] `abilities/time_lock.png` — Time Lock (Chronomancer)
 - [ ] `abilities/blight.png` — Blight (Warlock)
 - [ ] `abilities/bulwark.png` — Bulwark (Sentinel)
 - [ ] `abilities/frost_flask.png` — Frost Flask (Alchemist)
@@ -66,6 +69,7 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 - [ ] `abilities/summon_imp.png` — Summon Imps (Summoner)
 - [ ] `abilities/taunt.png` — Taunt (Warrior)
 - [ ] `abilities/tree_form.png` — Tree Form (Druid)
+- [ ] `abilities/counterspell.png` — Counterspell (Spellblade)
 - [ ] `abilities/agony.png` — Agony (Warlock)
 - [ ] `abilities/bear_form.png` — Bear Form (Druid)
 - [ ] `abilities/bone_golem.png` — Bone Golem (Summoner)
@@ -93,6 +97,7 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 - [ ] `abilities/spell_ward.png` — Spell Ward (Spellblade)
 - [ ] `abilities/volatile_mixture.png` — Volatile Mixture (Alchemist)
 - [ ] `abilities/wild_growth.png` — Wild Growth (Druid)
+- [ ] `abilities/pummel.png` — Pummel (Warrior)
 - [ ] `abilities/battle_cry.png` — Battle Cry (Warrior)
 - [ ] `abilities/blink_strike.png` — Blink Strike (Spellblade)
 - [ ] `abilities/catalyst.png` — Catalyst (Alchemist)
@@ -120,6 +125,7 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 - [ ] `abilities/arcane_power.png` — Arcane Power (Mage)
 - [ ] `abilities/meteor.png` — Meteor (Mage)
 - [ ] `abilities/backstab.png` — Backstab (Rogue)
+- [ ] `abilities/kick.png` — Kick (Rogue)
 - [ ] `abilities/poison_blade.png` — Poison Blade (Rogue)
 - [ ] `abilities/evasion.png` — Evasion (Rogue)
 - [ ] `abilities/execute.png` — Execute (Rogue)
@@ -314,6 +320,15 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 - [ ] `enemies/crypt_lord.png` — Malgrath, Lord of the Crypt (boss)
 - [ ] `enemies/dreadmaw.png` — Dreadmaw the Ravager (boss)
 - [ ] `enemies/ashen_colossus.png` — The Ashen Colossus (boss)
+- [ ] `enemies/warden_of_stone.png` — Warden of Stone (boss)
+- [ ] `enemies/warden_of_storm.png` — Warden of Storm (boss)
+- [ ] `enemies/mother_of_plagues.png` — Mother of Plagues (boss)
+- [ ] `enemies/iron_tyrant.png` — The Iron Tyrant (boss)
+- [ ] `enemies/choir_soprano.png` — Soprano of the Silent Choir (boss)
+- [ ] `enemies/choir_alto.png` — Alto of the Silent Choir (boss)
+- [ ] `enemies/choir_bass.png` — Bass of the Silent Choir (boss)
+- [ ] `enemies/hollow_king.png` — The Hollow King (boss)
+- [ ] `enemies/hollow_knight.png` — Hollow Knight
 
 ## Status effects
 
@@ -325,6 +340,7 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 - [ ] `statuses/weakened.png` — Weakened (debuff)
 - [ ] `statuses/exposed.png` — Exposed (debuff)
 - [ ] `statuses/assassins_mark.png` — Assassin's Mark (debuff)
+- [ ] `statuses/opportunist.png` — Opportunist (buff)
 - [ ] `statuses/marked.png` — Hunter's Mark (debuff)
 - [ ] `statuses/sundered.png` — Sundered (debuff)
 - [ ] `statuses/necrotic.png` — Necrotic Wound (debuff)
@@ -347,7 +363,11 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 - [ ] `statuses/soul_link.png` — Soul Link (buff)
 - [ ] `statuses/bloodlust.png` — Bloodlust (buff)
 - [ ] `statuses/rallied.png` — Rallied (buff)
+- [ ] `statuses/sunder.png` — Sunder (debuff)
 - [ ] `statuses/unbreakable.png` — Unbreakable (buff)
+- [ ] `statuses/plague.png` — Mother's Plague (debuff)
+- [ ] `statuses/crescendo.png` — Crescendo (buff)
+- [ ] `statuses/pinnacle_enrage.png` — Wrath of the Pinnacle (buff)
 - [ ] `statuses/hastened.png` — Hastened (buff)
 - [ ] `statuses/deadeye.png` — Deadeye (buff)
 - [ ] `statuses/judged.png` — Judged (debuff)
@@ -372,8 +392,9 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 - [ ] `statuses/napalm_mark.png` — Napalm (debuff)
 - [ ] `statuses/time_dilation.png` — Time Dilation (buff)
 - [ ] `statuses/valor_plus.png` — Battle Hymn (buff)
-- [ ] `statuses/arcane_infusion.png` — Arcane Infusion (buff)
+- [ ] `statuses/arcane_infusion.png` — Spellstrike (buff)
 - [ ] `statuses/cat_form.png` — Cat Form (buff)
+- [ ] `statuses/dilated.png` — Dilated (debuff)
 - [ ] `statuses/frost_mark.png` — Frost Mark (debuff)
 - [ ] `statuses/song_of_respite.png` — Song of Respite (buff)
 - [ ] `statuses/stasis.png` — Stasis (debuff)
@@ -418,6 +439,7 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 - [ ] `statuses/chain_reaction.png` — Chain Reaction (buff)
 - [ ] `statuses/lullaby.png` — Lullaby (debuff)
 - [ ] `statuses/regrowth.png` — Regrowth (buff)
+- [ ] `statuses/pact_mending.png` — Pact Mending (buff)
 
 ## Zone backgrounds
 
@@ -485,6 +507,9 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 - [ ] `materials/arcane_dust.png` — Arcane Dust
 - [ ] `materials/magic_essence.png` — Magic Essence
 - [ ] `materials/prismatic_shard.png` — Prismatic Shard
+- [ ] `materials/ember_smouldering.png` — Smouldering Ember
+- [ ] `materials/ember_burning.png` — Burning Ember
+- [ ] `materials/ember_blazing.png` — Blazing Ember
 - [ ] `materials/void_crystal.png` — Void Crystal
 - [ ] `materials/sylvan_sap.png` — Sylvan Sap
 - [ ] `materials/grave_dust.png` — Grave Dust
@@ -592,6 +617,12 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 - [ ] `abilities/b_blizzard.png` — Blizzard
 - [ ] `abilities/b_void_rift.png` — Void Rift
 - [ ] `abilities/b_annihilate.png` — Annihilate
+- [ ] `abilities/b_sundering_blow.png` — Sundering Blow
+- [ ] `abilities/b_plague_wave.png` — Plague Wave
+- [ ] `abilities/b_stone_fist.png` — Stone Fist
+- [ ] `abilities/b_storm_lash.png` — Storm Lash
+- [ ] `abilities/b_raise_hollow.png` — Raise the Hollow
+- [ ] `abilities/b_dirge.png` — Dirge
 
 ## Unique items (optional)
 
@@ -613,7 +644,14 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 - [ ] `items/unique_dragonscale_aegis.png` — Dragonscale Aegis (falls back to items/shield)
 - [ ] `items/unique_voidwalkers.png` — Voidwalkers (falls back to items/cloth_boots)
 - [ ] `items/unique_heart_of_the_void.png` — Heart of the Void (falls back to items/ring)
-- [ ] `items/unique_titans_cleaver.png` — Titan's Cleaver (falls back to items/axe)
+- [ ] `items/unique_titans_cleaver.png` — Titan's Cleaver (falls back to items/sword)
+- [ ] `items/unique_twinfang.png` — Twinfang (falls back to items/parrying_dagger)
+- [ ] `items/unique_wardenstone_aegis.png` — Wardenstone Aegis (falls back to items/shield)
+- [ ] `items/unique_stormcall_codex.png` — Stormcall Codex (falls back to items/tome)
+- [ ] `items/unique_mothers_embrace.png` — Mother's Embrace (falls back to items/robe)
+- [ ] `items/unique_tyrants_crown.png` — Tyrant's Crown (falls back to items/plate_helm)
+- [ ] `items/unique_hush.png` — Hush (falls back to items/amulet)
+- [ ] `items/unique_hollow_reaver.png` — Hollow Reaver (falls back to items/axe)
 
 ## Set pieces (optional)
 
@@ -655,3 +693,20 @@ Only the missing files are listed; see [ASSETS.md](ASSETS.md) for everything, si
 - [ ] `skilltree/notable.png` — Notable node icon
 - [ ] `skilltree/mutator.png` — Ability-mutator node icon (subclass branches)
 - [ ] `skilltree/rank.png` — Ability-rank node icon (falls back to the ability icon)
+
+## Town map (optional)
+
+- [ ] `buildings/town_hall_map.png` — Town Hall on the town map
+- [ ] `buildings/inn_map.png` — Inn on the town map
+- [ ] `buildings/salvage_yard_map.png` — Salvage Yard on the town map
+- [ ] `buildings/expedition_camp_map.png` — Expedition Camp on the town map
+- [ ] `buildings/blacksmith_map.png` — Blacksmith on the town map
+- [ ] `buildings/leatherworker_map.png` — Leatherworker on the town map
+- [ ] `buildings/tailor_map.png` — Tailor on the town map
+- [ ] `buildings/jeweler_map.png` — Jeweler on the town map
+- [ ] `buildings/enchanter_map.png` — Enchanter's Study on the town map
+- [ ] `buildings/alchemy_lab_map.png` — Alchemy Lab on the town map
+
+## Town map background (optional)
+
+- [ ] `town/background.png` — Island, paths and trees behind the buildings

@@ -46,6 +46,10 @@ S('Achievements', 'achievements', Object.values(ACHIEVEMENTS).map(a => [a.id, a.
 S('Skill tree nodes (optional)', 'skilltree', [['keystone', 'Keystone node icon'], ['notable', 'Notable node icon'], ['mutator', 'Ability-mutator node icon (subclass branches)'], ['rank', 'Ability-rank node icon (falls back to the ability icon)']],
   'Ability nodes use the ability icons above. Small attribute nodes are drawn as plain dots.');
 S('Town buildings', 'buildings', Object.entries(BUILDINGS).map(([id, b]) => [id, b.name]), 'Square or slightly wide images shown on the Town page.');
+S('Town map (optional)', 'buildings', Object.entries(BUILDINGS).map(([id, b]) => [`${id}_map`, `${b.name} on the town map`]),
+  'Optional: replaces the drawn building in the isometric town. Transparent PNG in a 200×240 frame (400×480 for sharp screens) with the building standing on the point 100,200 (bottom centre, 40 px above the bottom edge) — export the drawn ones as a starting point.');
+S('Town map background (optional)', 'town', [['background', 'Island, paths and trees behind the buildings']],
+  'Optional: replaces the drawn island. 860×640 (or 1720×1280); the buildings stand on the spots in content/town/buildings/<id>.json "map", so keep the paths leading there.');
 S('Materials', 'materials', Object.entries(MATERIALS).map(([id, m]) => [id, m.name]), 'Small square icons (64 px).');
 S('Professions', 'professions', Object.entries(PROFESSIONS).map(([id, p]) => [id, p.name]), 'Small square icons.');
 S('Gems', 'gems', Object.entries(GEM_KINDS).map(([id, g]) => [id, `${g.name} (optional per tier: ${id}_1 … ${id}_5)`]), 'Small square icons (64 px). One image per stat is enough; add <stat>_<tier> for tier-specific art.');

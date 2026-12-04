@@ -7,6 +7,7 @@ import { assetUrl } from './assets.js';
 export const SCENE_W = 860, SCENE_H = 640;
 const TW = 140, TH = 70;
 const HALL = { x: 430, y: 330 };
+export const ART = { w: 200, h: 240, x: 100, y: 200 }; // frame of a building picture and its ground point
 
 // deterministic random numbers, so the island looks the same on every render
 function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
@@ -100,9 +101,10 @@ function Draw() {
       out.push(`<circle cx="${cx + 10}" cy="${cy - 34}" r="10" fill="none" stroke="#9a948c" stroke-width="4"/>`);
       return cy - 60;
     },
+    // uploaded art: a 200×240 picture whose ground point is at (100, 200) — the same frame buildingSvg exports
     image(url, cx, cy) {
-      out.push(`<image href="${url}" x="${cx - 70}" y="${cy - 140}" width="140" height="160" preserveAspectRatio="xMidYMax meet"/>`);
-      return cy - 146;
+      out.push(`<image href="${url}" x="${cx - ART.x}" y="${cy - ART.y}" width="${ART.w}" height="${ART.h}"/>`);
+      return cy - ART.y + 10;
     },
     ghost(cx, cy) {
       const hw = 0.7 * TW / 2, hh = 0.7 * TH / 2;
@@ -122,13 +124,25 @@ function Draw() {
   };
 }
 
-const TREES = [[95, 345, 1], [100, 440, 0.85], [250, 295, 0.9], [380, 455, 0.8], [545, 410, 0.85], [650, 290, 0.9], [820, 445, 0.85], [520, 255, 0.8], [745, 470, 0.95], [330, 175, 0.9], [160, 270, 1.05], [405, 600, 0.8], [660, 160, 0.8], [560, 625, 0.7], [130, 470, 0.85]];
+const TREES = [[95, 345, 1], [100, 440, 0.85], [250, 295, 0.9], [380, 455, 0.8], [545, 410, 0.85], [650, 290, 0.9], [820, 445, 0.85], [520, 255, 0.8], [745, 470, 0.95], [330, 175, 0.9], [160, 270, 1.05], [405, 600, 0.8], [130, 470, 0.85]];
+
+// one building on its own (transparent), in the ART frame — for exporting and redrawing as an uploaded asset
+export function buildingSvg(id) {
+  const d = Draw(), m = mapOf(id);
+  (d[m.style] || d.house)(m, ART.x, ART.y);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${ART.w} ${ART.h}" width="${ART.w}" height="${ART.h}">${d.out.join('')}</svg>`;
+}
 
 // buildings: [{ id, state: 'built'|'building'|'ghost', selected }] → { svg, labels: { id: [x, y] } }
-export function townScene(buildings, selectedId) {
+// groundOnly: the island, paths and trees without the buildings (the background picture)
+export function townScene(buildings, selectedId, { groundOnly = false } = {}) {
   const d = Draw(), out = d.out, r = rng(7);
+  const bgArt = assetUrl('town/background');
+  if (bgArt) out.push(`<image href="${bgArt}" x="0" y="0" width="${SCENE_W}" height="${SCENE_H}"/>`);
+  else drawGround();
+  function drawGround() {
   // the island
-  const GCX = 430, GCY = 362, GRX = 405, GRY = 236, pts = [];
+  const GCX = 430, GCY = 362, GRX = 398, GRY = 234, pts = [];
   for (let i = 0; i < 48; i++) {
     const a = (i / 48) * Math.PI * 2, k = 1 + 0.045 * Math.sin(a * 3 + 1) + 0.03 * Math.sin(a * 7) + (r() - 0.5) * 0.03;
     pts.push([GCX + Math.cos(a) * GRX * k, GCY + Math.sin(a) * GRY * k]);
@@ -149,11 +163,12 @@ export function townScene(buildings, selectedId) {
     out.push(`<path d="${path}" fill="none" stroke="#5a4029" stroke-width="18" stroke-linecap="round"/><path d="${path}" fill="none" stroke="#7a5a3a" stroke-width="10" stroke-linecap="round" opacity=".8"/>`);
   });
   out.push(`<ellipse cx="${hx}" cy="${hy}" rx="70" ry="30" fill="#6b4f33"/>`);
-  // everything that stands is drawn back to front
+  }
+  // everything that stands is drawn back to front (trees belong to the drawn background)
   const items = [];
-  for (const [x, y, k] of TREES) if (!buildings.some(b => { const m = mapOf(b.id); return Math.hypot(m.x - x, (m.y - y) * 1.6) < 75; })) items.push({ y, draw: () => d.tree(x, y, k) });
+  if (!bgArt) for (const [x, y, k] of TREES) if (!buildings.some(b => { const m = mapOf(b.id); return Math.hypot(m.x - x, (m.y - y) * 1.6) < 75; })) items.push({ y, draw: () => d.tree(x, y, k) });
   const labels = {};
-  for (const b of buildings) {
+  for (const b of groundOnly ? [] : buildings) {
     const m = mapOf(b.id);
     items.push({ y: m.y, draw: () => {
       out.push(`<g class="tm-building ${b.id === selectedId ? 'selected' : ''}" data-building="${b.id}">`);
@@ -169,5 +184,5 @@ export function townScene(buildings, selectedId) {
     } });
   }
   items.sort((a, b) => a.y - b.y).forEach(it => it.draw());
-  return { svg: `<svg class="tm-svg" viewBox="0 0 ${SCENE_W} ${SCENE_H}" role="img" aria-label="Your town">${out.join('')}</svg>`, labels };
+  return { svg: `<svg class="tm-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SCENE_W} ${SCENE_H}" role="img" aria-label="Your town">${out.join('')}</svg>`, labels };
 }

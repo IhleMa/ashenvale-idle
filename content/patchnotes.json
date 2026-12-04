@@ -10,7 +10,8 @@
           "items": [
             "The Town is now an isometric village: every building stands on an island connected by winding paths. Click a building (or its name tag) to open it.",
             "Name tags show each building's level, a countdown and progress bar while it is being built (with scaffolding around it), a red ! when a building needs a worker, and Ready when expedition rewards are waiting. Buildings you haven't built yet are dashed plots.",
-            "On small screens the town map scrolls sideways."
+            "On small screens the town map scrolls sideways.",
+            "Admins can replace the drawn buildings and the island with their own art (Admin → Assets: buildings/<id>_map and town/background)."
           ]
         },
         {
