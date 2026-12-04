@@ -1747,6 +1747,3 @@ select.diff-ashen { border-color: #ff6a3d; color: #ffb08a; box-shadow: 0 0 6px r
 .strike-result.g-poor b { color: #a8998c; }
 .btn.strike-btn { min-height: 46px; font-size: 16px; }
 .wp-pending { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-
-/* test server */
-#test-banner { position: sticky; top: 0; z-index: 1001; padding: 4px 12px; text-align: center; font-size: 12px; color: #1a1300; background: repeating-linear-gradient(45deg, #e0b23a, #e0b23a 14px, #c99a26 14px, #c99a26 28px); }

@@ -46,10 +46,6 @@ Create an account in the browser and choose a class. Your first companion is fre
 | `ACME_EMAIL` / `ACME_STAGING` | | Let's Encrypt e-mail; `1` = staging (test) certificates |
 | `TLS_CERT` / `TLS_KEY` | `data/tls/fullchain.pem` / `data/tls/privkey.pem` | Certificate files for `TLS_MODE=files` |
 | `HTTP_PORT` | | Optional second port: `http://` → `https://` redirects and Let's Encrypt http checks |
-| `TEST_SERVER` | `false` | `true` = this is the test server (see "Test server") |
-| `TEST_ACCESS` | `admins` | Test server: who may log in, `admins` or `all` |
-| `LIVE_URL` | | Test server: address of the live server for `sync-live` |
-| `SYNC_KEY` | | Shared secret (16+ characters), same on live and test; enables the database copy |
 
 ---
 
@@ -187,22 +183,6 @@ The game is **data-driven**: items, classes, abilities, enemies, zones, uniques,
    - **Restore:** stop the server, replace `data/ashenvale.db` with a backup file (and delete `ashenvale.db-wal` / `ashenvale.db-shm` if present), start again.
    - **Upgrading from the old JSON saves:** nothing to do. On the first start the server imports `accounts.json`, `players/` and the other JSON files and moves them into `data/json-backup-<date>/`.
    - To look inside the database, download it and open it with [DB Browser for SQLite](https://sqlitebrowser.org/) (players are stored as JSON in the `players` table). Only edit a copy while the server is stopped.
-
-### Test server (try updates before players get them)
-
-New versions are pushed to the `dev` branch first. A second server installed from `dev` lets admins play them on a copy of the live players; only when you're happy does `dev` move to `main`, which the live server updates from.
-
-1. **Live server:** set **Sync Key** to a long random value (16+ characters) and restart. Nothing else changes for players.
-2. **Create a second server** with the same egg (re-import the egg first if your panel doesn't show the new variables: *Nests → the egg → Import Egg* over it). Give it its own port and:
-   - **Branch** `dev`
-   - **Test Server** `true`
-   - **Live Server URL** the address players use, e.g. `https://game.example.com:8080`
-   - **Sync Key** the same value as on the live server
-   - Same **Admin Users**, optionally its own domain/HTTPS.
-3. Start it and type **`sync-live`** in its console, then restart it. It now holds a copy of every live account, hero, item and setting (the live server is only read). Log in with your normal account.
-4. **Each update:** `update` (+ restart if asked) on the test server, test, and run `sync-live` + restart again whenever you want fresh live data. When it's good, move `dev` to `main` (tell Claude "ship it", or on GitHub open a pull request from `dev` into `main` and merge it), then `update` the live server as usual.
-
-The test server shows a yellow **TEST SERVER** stripe on every page, has registration closed and lets only admins log in (**Test Access** `all` lets every copied account in, e.g. for trusted testers). Everything that happens there stays there. Its own previous database is backed up to `data/backups/before-sync-….db` on every switch.
 
 ### Own subdomain + HTTPS
 
