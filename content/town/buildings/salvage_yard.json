@@ -13,5 +13,10 @@
     "+{salvageBonusPct}% salvage yield",
     "Enchanter worker: +25% arcane materials"
   ],
-  "order": 30
+  "order": 30,
+  "map": {
+    "x": 480,
+    "y": 545,
+    "style": "scrap"
+  }
 }

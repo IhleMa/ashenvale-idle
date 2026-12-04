@@ -14,5 +14,10 @@
     "Up to {campMembers} recruit{campMembers:s} per expedition",
     "Unlocks farther destinations"
   ],
-  "order": 40
+  "order": 40,
+  "map": {
+    "x": 725,
+    "y": 222,
+    "style": "tent"
+  }
 }

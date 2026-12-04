@@ -15,5 +15,22 @@
     "Duration +{elixirDurationPct}%"
   ],
   "order": 100,
-  "unlockLevel": 10
+  "unlockLevel": 10,
+  "map": {
+    "x": 765,
+    "y": 372,
+    "style": "house",
+    "size": 0.58,
+    "height": 34,
+    "walls": [
+      "#5c7a5a",
+      "#486246"
+    ],
+    "roof": [
+      "#2f8f6a",
+      "#237054"
+    ],
+    "roofHeight": 34,
+    "chimney": "#7cf2b0"
+  }
 }

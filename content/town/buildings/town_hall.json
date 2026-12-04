@@ -28,5 +28,10 @@
     "{concurrentBuilds} construction{concurrentBuilds:s} at a time"
   ],
   "order": 10,
-  "zoneMaterialMult": 1.5
+  "zoneMaterialMult": 1.5,
+  "map": {
+    "x": 430,
+    "y": 330,
+    "style": "hall"
+  }
 }

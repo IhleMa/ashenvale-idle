@@ -13,6 +13,7 @@ import { ITEM_BASES, SLOTS, STAT_LABELS } from '/shared/data/items.js';
 import { CLASSES } from '/shared/data/classes.js';
 import * as T from '/shared/town.js';
 import { itemTextMatch } from './inventory.js';
+import { townScene, SCENE_W, SCENE_H } from '../townmap.js';
 
 // salvage yard filters (kept while the page is open)
 const salv = { text: '', slot: 'all', rarity: 'all', maxLevel: '', sort: 'rarity-asc', hideLocked: false };
@@ -77,29 +78,30 @@ function profBadge(ch) {
 }
 
 // ------------------------------------------------------------------ building cards
-function cardHtml(p, id) {
-  const def = BUILDINGS[id];
-  const b = p.town.buildings[id];
-  const w = b.worker ? p.characters[b.worker] : null;
-  let status = '';
-  if (b.upgrade) {
-    const total = b.upgrade.endsAt - b.upgrade.startedAt;
-    status = `<div class="build-progress" data-progress-start="${b.upgrade.startedAt}" data-progress-end="${b.upgrade.endsAt}">${bar(0, 1, 'build', '')}<small>🏗 Lv ${b.upgrade.to} in ${countdown(b.upgrade.endsAt)}</small></div>`;
-    void total;
-  } else if (id === 'expedition_camp') {
-    const ex = p.expeditions || [];
-    status = `<small class="muted">${ex.length} underway${ex.some(x => x.endsAt <= now()) ? ' · <span class="up">rewards ready</span>' : ''}</small>`;
-  }
-  const needsWorker = def.profession && b.level > 0 && !T.worker(p, id);
-  return `<button class="building-card ${ui.selected === id ? 'active' : ''} ${b.level ? '' : 'unbuilt'}" data-building="${id}">
-    ${buildingArt(id, 'md')}
-    <span class="bc-body">
-      <b>${esc(def.name)}</b>
-      <span class="bc-level">${b.level ? `Level ${b.level}` : 'Not built'}${b.level >= def.maxLevel ? ' · max' : ''}</span>
-      ${def.profession ? `<span class="bc-worker">${w ? `${portrait(w, 'xxs')} ${esc(w.name)}` : needsWorker ? '<span class="warn-text">⚠ No worker</span>' : `<span class="faint">${esc(PROFESSIONS[def.profession].name)}</span>`}</span>` : ''}
-      ${status}
-    </span>
-  </button>`;
+// ------------------------------------------------------------------ isometric town (public/js/townmap.js)
+const centred = new WeakSet();
+function sceneHtml(p) {
+  const heroLv = hero()?.level || 1;
+  const list = BUILDING_IDS.filter(id => p.town.buildings[id]).map(id => {
+    const b = p.town.buildings[id];
+    return { id, state: b.upgrade ? 'building' : b.level > 0 ? 'built' : 'ghost' };
+  });
+  const { svg, labels } = townScene(list, ui.selected);
+  const tags = list.map(({ id }) => {
+    const def = BUILDINGS[id], b = p.town.buildings[id];
+    const [x, y] = labels[id] || [0, 0];
+    const locked = !b.level && def.unlockLevel && heroLv < def.unlockLevel;
+    const level = b.level ? `Lv ${b.level}` : locked ? `Hero level ${def.unlockLevel}` : 'Build';
+    let extra = '', badge = '';
+    if (b.upgrade) extra = `<span class="tm-build" data-progress-start="${b.upgrade.startedAt}" data-progress-end="${b.upgrade.endsAt}">→ Lv ${b.upgrade.to} in ${countdown(b.upgrade.endsAt)}<span class="tm-bar"><span class="fill"></span></span></span>`;
+    if (def.profession && b.level > 0 && !T.worker(p, id)) badge = `<span class="tm-badge warn" ${tipAttr('No worker assigned')}>!</span>`;
+    else if (id === 'expedition_camp' && (p.expeditions || []).some(x => x.endsAt <= now())) badge = '<span class="tm-badge ready">Ready</span>';
+    const edge = x < SCENE_W * 0.22 ? 'edge-l' : x > SCENE_W * 0.8 ? 'edge-r' : ''; // narrow screens: keep the tag inside the map
+    return `<button class="tm-label ${edge} ${ui.selected === id ? 'active' : ''} ${b.level ? '' : 'unbuilt'} ${locked ? 'locked' : ''}" data-building="${id}" style="left:${(x / SCENE_W * 100).toFixed(2)}%;top:${(y / SCENE_H * 100).toFixed(2)}%">
+      ${esc(def.name)} <span class="tm-lv">${level}</span>${extra}${badge}</button>`;
+  }).join('');
+  return `<div class="town-map-wrap"><div class="town-map">${svg}${tags}
+    <div class="tm-legend"><span>Click a building to open it</span><span>Scaffolding: upgrading</span><span><b class="warn-text">!</b> no worker</span><span>Dashed: not built yet</span></div></div></div>`;
 }
 
 // ------------------------------------------------------------------ detail panel
@@ -334,6 +336,8 @@ export const townView = {
     const rerender = () => this.render(root);
     root.addEventListener('click', async e => {
       const p = state.player;
+      const g = e.target.closest('.tm-building');
+      if (g && !e.target.closest('button')) { ui.selected = g.dataset.building; ui.salvageSel.clear(); rerender(); return; }
       const t = e.target.closest('button');
       if (!t) return;
       const d = t.dataset;
@@ -415,21 +419,19 @@ export const townView = {
   render(root) {
     const p = state.player;
     if (!p?.town) return;
-    const groups = [
-      ['Core', BUILDING_IDS.filter(id => BUILDINGS[id].kind === 'core')],
-      ['Crafting', BUILDING_IDS.filter(id => BUILDINGS[id].kind === 'craft')],
-      ['Arcane', BUILDING_IDS.filter(id => BUILDINGS[id].kind === 'special')],
-    ];
     const builds = Object.values(p.town.buildings).filter(b => b.upgrade).length;
     morphed(root).innerHTML = `
       ${resourcesHtml(p)}
       <div class="town-layout">
         <div class="town-buildings">
           <div class="muted small">Constructions: ${builds} / ${[0, 1, 1, 2, 2, 3][T.bLevel(p, 'town_hall')]} · Buildings can be upgraded up to the Town Hall level.</div>
-          ${groups.map(([label, ids]) => `<h4>${label}</h4><div class="building-grid">${ids.map(id => cardHtml(p, id)).join('')}</div>`).join('')}
+          ${sceneHtml(p)}
         </div>
         <div class="town-detail">${detailHtml(p, ui.selected)}</div>
       </div>`;
+    // on narrow screens the map scrolls sideways: start centred on the Town Hall
+    const wrap = root.querySelector('.town-map-wrap');
+    if (wrap && !centred.has(wrap)) { centred.add(wrap); wrap.scrollLeft = (wrap.scrollWidth - wrap.clientWidth) / 2; }
   },
 };
 

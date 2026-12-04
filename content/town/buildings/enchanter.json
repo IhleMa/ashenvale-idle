@@ -22,5 +22,10 @@
     }
   ],
   "order": 90,
-  "unlockLevel": 16
+  "unlockLevel": 16,
+  "map": {
+    "x": 225,
+    "y": 215,
+    "style": "tower"
+  }
 }

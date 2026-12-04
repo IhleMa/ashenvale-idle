@@ -1,5 +1,5 @@
 {
-  "_about": "Town settings: shard stats, profession XP, tables per building level, cost formulas, enchanting, salvage. Materials, professions, buildings, qualities and elixirs are in the sub-folders. levelMaterials: zone materials every building needs to reach a level (× the building's zoneMaterialMult, default 1). Per-level tables (buildTime in seconds, innRoster, …) have one entry per level 0–10. Buildings can have unlockLevel = hero level needed to build or upgrade them.",
+  "_about": "Town settings: shard stats, profession XP, tables per building level, cost formulas, enchanting, salvage. Materials, professions, buildings, qualities and elixirs are in the sub-folders. levelMaterials: zone materials every building needs to reach a level (× the building's zoneMaterialMult, default 1). Per-level tables (buildTime in seconds, innRoster, …) have one entry per level 0–10. Buildings can have unlockLevel = hero level needed to build or upgrade them. Each building's \"map\" places it in the isometric town view: x/y in the 860×640 scene (the Town Hall stands at 430,330), style hall|house|tower|tent|scrap and, for houses, size, height, walls/roof [left, right] colours, roofHeight, windows and chimney (glow colour). An uploaded asset buildings/<id>_map replaces the drawn building.",
   "professionMax": 50,
   "professionXp": {
     "base": 40,
@@ -71,7 +71,7 @@
     0.7,
     0.8,
     0.9,
-    1.0
+    1
   ],
   "craftLevelCap": [
     0,

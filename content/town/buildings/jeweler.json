@@ -25,5 +25,21 @@
     }
   ],
   "order": 80,
-  "unlockLevel": 20
+  "unlockLevel": 20,
+  "map": {
+    "x": 185,
+    "y": 525,
+    "style": "house",
+    "size": 0.56,
+    "height": 30,
+    "walls": [
+      "#7a6a8a",
+      "#625470"
+    ],
+    "roof": [
+      "#3aa6a0",
+      "#2c8580"
+    ],
+    "roofHeight": 26
+  }
 }

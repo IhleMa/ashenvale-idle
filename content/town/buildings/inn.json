@@ -22,5 +22,22 @@
       "text": "Higher levels attract skilled professionals"
     }
   ],
-  "order": 20
+  "order": 20,
+  "map": {
+    "x": 170,
+    "y": 365,
+    "style": "house",
+    "size": 0.74,
+    "height": 40,
+    "walls": [
+      "#a07a52",
+      "#85623e"
+    ],
+    "roof": [
+      "#5b7a3a",
+      "#47612d"
+    ],
+    "roofHeight": 32,
+    "windows": 3
+  }
 }
