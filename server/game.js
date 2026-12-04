@@ -406,7 +406,7 @@ export class Game {
     ascend(s, d) {
       const r = L.ascendHero(s.player, { subclassId: String(d.subclassId || '') });
       const h = L.hero(s.player);
-      this.toast(s.player.id, `🌟 ${h.name} ascended as ${r.name}! Back to level 1 — with new skill-tree branches and ${CONFIG.ascension.bonusSkillPoints} bonus skill points.${r.rescaled ? ` ${h.name} keeps all ${r.rescaled} equipped items, now at item level 1 — reforge them back up in town as you level.` : ''}`, 'success');
+      this.toast(s.player.id, `🌟 ${h.name} ascended as ${r.name}! Back to level 1 — with new skill-tree branches and ${CONFIG.ascension.bonusSkillPoints} bonus skill points.${r.stowed ? ` ${h.name}'s ${r.stowed} equipped item${r.stowed === 1 ? '' : 's'} went to your inventory (or mail, if it was full) — wear them again once you reach their level.` : ''}`, 'success');
       for (const id of this.sessions.keys()) if (id !== s.player.id) this.toast(id, `🌟 ${s.player.name}'s ${h.name} ${r.switched ? 'became' : 'ascended as'} a ${r.name}!`, 'info');
       this.store.savePlayerSoon(s.player);
       return r;
@@ -433,7 +433,6 @@ export class Game {
     craft_abandon(s, d) { TL.craftAbandon(s.player, { buildingId: d.buildingId }); },
     tool_forge(s, d) { return TL.forgeTool(s.player, { buildingId: d.buildingId, tier: d.tier }); },
     tool_equip(s, d) { TL.equipTool(s.player, { toolUid: d.toolUid }); },
-    reforge_item(s, d) { const r = TL.reforge(s.player, d, L.hero(s.player).level); this.profToast(s, r.msg); this.questDone(s.player, Q.track(s.player, 'craft', 1)); return r; },
     enchant_item(s, d) { const r = TL.enchant(s.player, d); this.profToast(s, r.msg); this.questDone(s.player, Q.track(s.player, 'craft', 1)); return r; },
     brew_elixir(s, d) { const r = TL.brew(s.player, d, L.hero(s.player).level); this.profToast(s, r.msg); this.questDone(s.player, Q.track(s.player, 'craft', 1)); return r; },
 

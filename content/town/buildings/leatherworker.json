@@ -5,7 +5,7 @@
   "type": "leather",
   "maxLevel": 10,
   "start": 0,
-  "description": "Craft leather armor, bows and quivers, and reforge leather gear.",
+  "description": "Craft leather armor, bows and quivers.",
   "cost": {
     "gold": 250,
     "leather_scrap": 15,
@@ -18,7 +18,6 @@
       "minLevel": 5,
       "text": "Greatly increased mythic chance"
     },
-    "Reforge gear to a higher level (up to your hero's level)",
     {
       "minLevel": 6,
       "text": "Higher rarity chances with every level above 5"

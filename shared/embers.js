@@ -21,7 +21,6 @@ export function rerollBlocker(item) {
   if (!item) return 'Item not found';
   if (item.unique) return 'Unique items can\'t be rerolled';
   if (item.set) return 'Set items can\'t be rerolled';
-  if (item.statRef) return 'Reforge this item back to its original level first';
   if (!item.affixes?.length) return 'This item has no affixes';
   return null;
 }

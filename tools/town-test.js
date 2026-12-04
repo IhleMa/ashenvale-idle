@@ -79,12 +79,8 @@ for (let i = 0; i < 30 && p.town.workpieces.blacksmith && p.town.workpieces.blac
 }
 const c = TL.craftFinish(p, { buildingId: 'blacksmith' });
 ok(c.item.level === 12 && c.item.baseId === 'sword', `crafted ${c.item.name} (${c.item.rarity})`);
-// reforge
-const old = generateItem(rng, 3, { baseId: 'plate_chest', rarity: 'rare' });
-p.inventory.push(old);
-const oldDef = old.stats.defense;
-TL.reforge(p, { buildingId: 'blacksmith', itemUid: old.uid }, 20);
-ok(old.level === 12 && old.stats.defense > oldDef, `reforged defense ${oldDef} → ${old.stats.defense}`);
+// reforging was removed
+ok(!TL.reforge, 'no reforging');
 // enchant equipped hero item
 const hero = L.hero(p);
 const sw = hero.equipment.weapon;

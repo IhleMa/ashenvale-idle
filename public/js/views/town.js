@@ -152,40 +152,6 @@ function itemsOfType(p, type) {
   return list;
 }
 
-// Reforge: pick a character (or the inventory), then see its gear slot by slot
-const typeOf = it => ITEM_MATERIAL[it.baseId] || 'metal';
-function reforgeHtml(p, id, def, cap, w) {
-  const canHere = it => typeOf(it) === def.type && it.level < cap;
-  const chars = Object.values(p.characters).sort((a, c) => (c.isMain ? 1 : 0) - (a.isMain ? 1 : 0) || c.level - a.level);
-  const countFor = ch => Object.values(ch.equipment).filter(it => it && canHere(it)).length;
-  const invItems = p.inventory.filter(canHere).sort((a, c) => a.level - c.level);
-  if (!ui.reforgeChar || (ui.reforgeChar !== 'inv' && !p.characters[ui.reforgeChar])) ui.reforgeChar = (chars.find(c => countFor(c)) || chars[0])?.id || 'inv';
-  const chip = (key, art, name, n) => `<button class="reforge-chip ${ui.reforgeChar === key ? 'active' : ''}" data-reforge-pick="${key}">${art}<span>${name}</span>${n ? `<b class="count">${n}</b>` : ''}</button>`;
-  const picker = `<div class="reforge-picker">${chars.map(c => chip(c.id, portrait(c, 'xs'), `${c.isMain ? '★ ' : ''}${esc(c.name)} <small class="muted">Lv ${c.level}</small>`, countFor(c))).join('')}
-    ${chip('inv', '🎒', 'Inventory', invItems.length)}</div>`;
-  const row = (it, charId, slotLabel) => {
-    const base = `<span class="reforge-slot">${esc(slotLabel)}</span>`;
-    if (!it) return `<div class="reforge-row empty">${base}<span class="muted small grow">Empty</span></div>`;
-    const name = `<span class="grow" ${tipAttr(itemTooltipHtml(it))}>${itemIcon(it, 'xs')} <span class="rarity-text rarity-${it.rarity}">${esc(it.name)}</span> <span class="muted small">ilvl ${it.level}</span></span>`;
-    if (typeOf(it) !== def.type) {
-      const other = BUILDINGS[CRAFT_BUILDING_OF_TYPE[typeOf(it)]];
-      return `<div class="reforge-row other">${base}${name}<span class="muted small">${other ? `at the ${esc(other.name)}` : 'not here'}</span></div>`;
-    }
-    if (it.level >= cap) return `<div class="reforge-row done">${base}${name}<span class="muted small">✓ up to date (max ${cap})</span></div>`;
-    return `<div class="reforge-row">${base}${name}<span class="small up">→ ${cap}</span>${costHtml(p, T.reforgeCost(it, cap))}<button class="btn tiny primary" data-reforge="${it.uid}" data-char="${charId}" ${w ? '' : 'disabled'}>Reforge</button></div>`;
-  };
-  let body;
-  if (ui.reforgeChar === 'inv') {
-    body = invItems.length ? invItems.map(it => row(it, '', SLOTS[it.slot]?.label || '')).join('') : `<p class="muted small">No ${def.type} items below item level ${cap} in your inventory.</p>`;
-  } else {
-    const ch = p.characters[ui.reforgeChar];
-    body = Object.keys(SLOTS).map(slot => row(ch.equipment[slot], ch.id, SLOTS[slot].label)).join('');
-  }
-  return `<h4>Reforge</h4>
-    <p class="muted small">Raise ${def.type} gear to item level ${cap} (your hero's level and this building's limit), keeping rarity, stats, enchantment and gems.${w ? '' : ' <b>Assign a worker first.</b>'}</p>
-    ${picker}<div class="reforge-list">${body}</div>`;
-}
-
 // Enchanting: pick the enchantment, then a character (or the inventory) and enchant its gear slot by slot
 function enchantHtml(p, b) {
   const w = T.worker(p, 'enchanter');
@@ -300,8 +266,7 @@ function craftHtml(p, id, def, b, h) {
   return `<h4>Workbench</h4>
     ${w ? workerCard(w, now()) : '<div class="notice small">Assign a worker to start crafting.</div>'}
     ${wp ? workpieceHtml(p, id, wp, w, b) : startHtml(p, id, def, b, h, w, cap)}
-    ${toolsHtml(p, id, b)}
-    ${reforgeHtml(p, id, def, cap, w)}`;
+    ${toolsHtml(p, id, b)}`;
 }
 function startHtml(p, id, def, b, h, w, cap) {
   const bases = T.craftableBases(def.type);
@@ -447,7 +412,6 @@ export const townView = {
         return;
       }
       if (d.recipe) { ui.craftBase = d.recipe; rerender(); return; }
-      if (d.reforgePick) { ui.reforgeChar = d.reforgePick; rerender(); return; }
       if (d.wpStart) {
         const r = await run(act('craft_start', { buildingId: d.wpStart, baseId: ui.craftBase, level: Number(root.querySelector('[data-craft-level]').value), tier: ui.craftQuality, addins: [...ui.addins] }));
         if (r) { ui.addins.clear(); toast('The piece is on the workbench.', 'success'); }
@@ -481,7 +445,6 @@ export const townView = {
       if (d.toolForge) { const r = await run(act('tool_forge', { buildingId: ui.selected, tier: Number(d.toolForge) })); if (r) toast(`Forged ${r.tool.name}!`, 'success'); return; }
       if (d.toolEquip) { await run(act('tool_equip', { toolUid: d.toolEquip })); return; }
 
-      if (d.reforge) { const r = await run(act('reforge_item', { buildingId: ui.selected, itemUid: d.reforge, charId: d.char || null })); if (r) toast(`${r.item.name} reforged to item level ${r.item.level}.`, 'success'); return; }
       if (d.enchantPick) { ui.enchantChar = d.enchantPick; rerender(); return; }
       if (d.enchantStatPick) { ui.enchantStat = d.enchantStatPick; rerender(); return; }
       if (d.enchantUid) {

@@ -455,24 +455,6 @@ export function rollToolDrop(p, bossLevel, rng = Math.random) {
   return tool;
 }
 
-export function reforge(p, { buildingId, itemUid, charId }, heroLevel) {
-  const def = requireBuilding(p, buildingId, 'craft');
-  const w = requireWorker(p, buildingId);
-  const { item, ch } = findItemRef(p, String(itemUid), charId);
-  if (ITEM_MATERIAL[item.baseId] !== def.type) fail(`The ${def.name} can't reforge that item`);
-  const target = T.craftLevelCap(p, buildingId, heroLevel);
-  if (target <= item.level) fail(`This item is already item level ${item.level} (the ${def.name} reforges up to ${target})`);
-  pay(p, T.reforgeCost(item, target));
-  T.rescaleItem(item, target); // stats and enchantment (exact for gear scaled down by ascension)
-  if (ch && !canEquip(item, ch)) { // shouldn't happen (target ≤ hero level) but never leave unusable gear equipped
-    const slot = Object.keys(ch.equipment).find(s => ch.equipment[s] === item);
-    ch.equipment[slot] = null;
-    p.inventory.push(item);
-  }
-  const msg = gainProfessionXp(w, 8 + target / 4);
-  return { item, msg };
-}
-
 export function enchant(p, { itemUid, charId, stat }) {
   requireBuilding(p, 'enchanter');
   const w = requireWorker(p, 'enchanter');

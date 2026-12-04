@@ -678,7 +678,7 @@ Mechanic types: `enemyStats`, `enemyDamageTaken`, `onEnemyDeath` (bolster | heal
 | [`rift_timed`](content/quests/rift_timed.json) | Complete {n} rifts in time |  | 8 | rift |
 | [`expedition`](content/quests/expedition.json) | Complete {n} expeditions | 2 | 10 | expedition |
 | [`salvage`](content/quests/salvage.json) | Salvage {n} items | 10 |  | town |
-| [`craft`](content/quests/craft.json) | Craft, reforge, enchant or brew {n} times | 2 | 12 | workers |
+| [`craft`](content/quests/craft.json) | Craft, enchant or brew {n} times | 2 | 12 | workers |
 | [`coop`](content/quests/coop.json) | Win {n} co-op encounters |  | 3 |  |
 | [`auction`](content/quests/auction.json) | List {n} items or materials on the Auction House | 1 |  |  |
 

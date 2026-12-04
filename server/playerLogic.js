@@ -75,6 +75,18 @@ export function migratePlayer(p) {
   for (const it of p.inventory || []) migrateLegacyItem(it);
   for (const ch of Object.values(p.characters || {})) for (const it of Object.values(ch.equipment || {})) migrateLegacyItem(it);
   for (const m of p.mailbox || []) migrateLegacyItem(m.item);
+  // reforging is gone: gear that ascension scaled down (the old rule) gets its original item level back, and
+  // whatever a character is now too low to wear comes off
+  if (!p.noReforgeV1) {
+    p.noReforgeV1 = true;
+    const back = it => { if (it?.statRef) rescaleItem(it, it.statRef.level); };
+    for (const it of p.inventory || []) back(it);
+    for (const m of p.mailbox || []) back(m.item);
+    for (const ch of Object.values(p.characters || {})) {
+      for (const it of Object.values(ch.equipment || {})) back(it);
+      stowGear(p, ch, it => it.requiredLevel > ch.level, 'Your gear is back at its original item level — wear it again once you reach its level');
+    }
+  }
   syncUniques(p); // uniques follow their current definition in the content
   // zones inserted into the chain later: a player who reached a zone also has every zone before it
   const chain = Object.values(ZONES).sort((x, y) => (x.order ?? 0) - (y.order ?? 0));
@@ -647,6 +659,21 @@ export function canAscend(p) {
   if (h.level < CONFIG.levelCap) return `Your hero needs level ${CONFIG.levelCap} to ascend`;
   return null;
 }
+// Takes a character's equipped items off (those matching `which`): into the inventory while there is room,
+// the rest by mail. Returns how many were moved.
+export function stowGear(p, ch, which, note) {
+  let n = 0;
+  for (const slot of SLOT_IDS) {
+    const item = ch.equipment[slot];
+    if (!item || !which(item)) continue;
+    ch.equipment[slot] = null;
+    if (p.inventory.length < CONFIG.inventory.limit) p.inventory.push(item);
+    else sendMail(p, { item, from: 'Town', note });
+    n++;
+  }
+  return n;
+}
+
 export function ascendHero(p, { subclassId }) {
   const why = canAscend(p);
   if (why) fail(why);
@@ -654,14 +681,9 @@ export function ascendHero(p, { subclassId }) {
   const sub = SUBCLASSES[subclassId] || fail('Unknown subclass');
   if (sub.classId !== h.classId) fail(`${sub.name} is not a ${CLASSES[h.classId].name} subclass`);
   if (h.subclass === sub.id) fail(`${h.name} already is a ${sub.name}`);
-  // the hero keeps its gear, scaled down to level 1 (reforge it back up in town while levelling)
-  let rescaled = 0;
-  for (const slot of SLOT_IDS) {
-    const item = h.equipment[slot];
-    if (!item) continue;
-    rescaleItem(item, 1);
-    rescaled++;
-  }
+  // the gear keeps its item level: it comes off (inventory, the rest by mail) and is worn again once the hero
+  // reaches its level
+  const stowed = stowGear(p, h, () => true, 'Unequipped when you ascended');
   const from = h.subclass || null;
   h.subclass = sub.id;
   h.ascensions = (h.ascensions || 0) + 1;
@@ -680,7 +702,7 @@ export function ascendHero(p, { subclassId }) {
   // the party now fights at the hero's level (level sync): start again in the lowest unlocked zone
   const start = Object.values(ZONES).filter(z => (p.unlockedZones || []).includes(z.id)).sort((a, b) => a.levelRange[0] - b.levelRange[0])[0];
   if (start) p.zone = start.id;
-  return { subclass: sub.id, name: sub.name, rescaled, switched: !!from };
+  return { subclass: sub.id, name: sub.name, stowed, switched: !!from };
 }
 
 // Admin: give experience to characters. mode "xp" adds raw XP (no hero/trait bonus, no ascension cap),

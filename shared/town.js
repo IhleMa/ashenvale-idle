@@ -124,16 +124,8 @@ export function craftRarityBoost(buildingLevel, skill) {
   return 0.15 + buildingLevel * 0.1 + skill * 0.01 + (buildingLevel >= 5 ? 0.3 : 0);
 }
 
-// Reforge: raise an item's level, rescaling its stats
-export function reforgeCost(item, targetLevel) {
-  const gain = Math.max(0, targetLevel - item.level);
-  const type = ITEM_MATERIAL[item.baseId] || 'metal';
-  const rm = 1 + rarityIndex(item.rarity) * 0.3;
-  return { gold: Math.round(gain * 12 * rm), mats: { [MATERIAL_OF_TYPE[type]]: Math.ceil(gain * 1.5 * rm), arcane_dust: Math.ceil(gain * 0.5 * rm) } };
-}
-
-// Items scaled down by ascension remember their original stats (item.statRef), so reforging them back up is exact
-// instead of compounding rounding errors from the small level-1 values.
+// An item's stats at another level. Items scaled down by ascension (old rule) remember their original stats
+// (item.statRef), so restoring them is exact instead of compounding rounding errors.
 export function reforgedStats(item, targetLevel) {
   if (item.affixes) return itemStats({ ...item, level: targetLevel }); // affix items recompute exactly at any level
   const base = ITEM_BASES[item.baseId];
@@ -150,8 +142,8 @@ export function reforgedStats(item, targetLevel) {
   return stats;
 }
 
-// Rescales an item to another level in place (used by ascension: the hero's gear drops to level 1 and can be
-// reforged back up). Keeps rarity, affixes, unique/set identity and sockets; enchantments scale with it.
+// Rescales an item to another level in place (now only used to restore gear that the old ascension rule scaled
+// down). Keeps rarity, affixes, unique/set identity and sockets; enchantments scale with it.
 export function rescaleItem(item, level) {
   if (!item || item.level === level) return item;
   if (!item.statRef) item.statRef = { level: item.level, stats: { ...item.stats }, enchant: item.enchant ? { ...item.enchant } : null };

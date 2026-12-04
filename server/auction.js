@@ -154,7 +154,7 @@ export class AuctionHouse {
       const idx = p.inventory.findIndex(i => i.uid === itemUid);
       if (idx < 0) fail('Item not found in your inventory (unequip it first)');
       if (p.inventory[idx].locked) fail('Unlock the item first');
-      if (isSoulbound(p.inventory[idx])) fail('Soulbound: this item was scaled down by ascension. Reforge it back to its original item level to trade it again.');
+      if (isSoulbound(p.inventory[idx])) fail('Soulbound items cannot be traded.');
       l.kind = 'item';
       l.item = p.inventory.splice(idx, 1)[0];
     } else {

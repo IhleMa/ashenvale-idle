@@ -196,7 +196,7 @@ export function itemTooltipHtml(item, compareTo = null, wearer = null) {
     <div class="item-name rarity-text rarity-${item.rarity} ${item.unique ? 'unique-name' : ''} ${item.set ? 'set-name' : ''}">${esc(item.name)}</div>
     <div class="muted small">${item.unique ? '<span class="unique-name">Unique</span>' : item.set ? '<span class="set-name">Set item</span>' : rarityLabel(item.rarity)} ${esc(SLOTS[item.slot]?.label || '')} · Item level ${item.level}</div>
     ${lines.join('')}
-    ${isSoulbound(item) ? `<div class="soulbound small">🔒 Soulbound until reforged to item level ${item.statRef.level}</div>` : ''}
+    ${isSoulbound(item) ? `<div class="soulbound small">🔒 Soulbound</div>` : ''}
     <div class="muted small">Requires level ${item.requiredLevel} · ${esc(classes)}</div>
   </div>`;
 }

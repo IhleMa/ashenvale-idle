@@ -14,7 +14,7 @@ export const ITEM_BASES = withIds(I.bases);
 // Item stats ("affixes"). Every stat that can roll on an item is a prefix or a suffix with a weight (how common it
 // is), optional slots and a value per item level. Each rolled affix has a tier: better tiers need a higher item
 // level, are rarer (tier weight) and multiply the value more. An item stores its affixes as { stat, tier, roll }
-// (roll 0–1 inside the tier's range), so its stats can be recomputed exactly at any item level (reforging).
+// (roll 0–1 inside the tier's range), so its stats can be recomputed exactly at any item level.
 export const AFFIXES = I.affixes;
 export const AFFIX_TIERS = I.affixTiers;
 export const AFFIX_LIMITS = I.affixLimits || { prefix: 3, suffix: 3 };
@@ -131,7 +131,7 @@ export function itemName(item) {
   const pre = best('prefix'), suf = best('suffix');
   return [pre && AFFIXES[pre.stat].name, lv, base?.name, suf && AFFIXES[suf.stat].name].filter(Boolean).join(' ');
 }
-// Ascension scales gear down; such items stay bound to their owner until reforged back to their original level
+// Gear scaled down by the old ascension rule (restored on login since reforging was removed)
 export const isSoulbound = item => !!item?.statRef;
 
 // source: where it dropped — "ashen" drops can roll the exclusive T0 affix tier

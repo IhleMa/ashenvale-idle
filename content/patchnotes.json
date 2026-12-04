@@ -67,6 +67,15 @@
             "Character stats: your resource (Mana, Rage, Energy, …) now shows its actual generation per second, with increased resource regeneration from gear, gems and the skill tree and, for classes that gain it from basic attacks, the amount from attacks at your attack speed. Hover it for the breakdown.",
             "Party tab: drag a character to change its position, like the battle order in Multiplayer (▲ / ▼ still work)."
           ]
+        },
+        {
+          "heading": "Reforging removed",
+          "items": [
+            "Items can no longer be reforged to a higher item level; the Reforge section is gone from the Blacksmith, Leatherworker, Tailor and Jeweler.",
+            "Ascending no longer scales your hero's gear down to item level 1. The equipped items come off unchanged into your inventory (by mail if it's full) and can be worn again once your hero reaches their level.",
+            "Gear that an earlier ascension scaled down is back at its original item level. If your hero is too low to wear it, it was moved to your inventory (or mail).",
+            "The daily quest \"Craft, reforge, enchant or brew\" is now \"Craft, enchant or brew\"."
+          ]
         }
       ]
     },

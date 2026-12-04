@@ -65,28 +65,33 @@ big.enchant = { stat: 'str', value: 40 };
 h.equipment.weapon = big;
 const original = JSON.parse(JSON.stringify(big));
 const equipped = Object.values(h.equipment).filter(Boolean).length;
-const mailBefore = (p.mailbox || []).length;
+const invBefore = p.inventory.length;
 const res = action('ascend', { subclassId: first.id });
 assert.ok(!res?.error, res?.error);
 assert.equal(h.subclass, first.id);
 assert.equal(h.level, 1);
 assert.equal(h.xp, 0);
 assert.equal(h.ascensions, 1);
-assert.equal(Object.values(h.equipment).filter(Boolean).length, equipped, 'gear stays equipped');
-assert.equal((p.mailbox || []).length, mailBefore, 'nothing mailed');
-assert.ok(Object.values(h.equipment).filter(Boolean).every(it => it.level === 1 && it.requiredLevel === 1));
-assert.equal(h.equipment.weapon.uid, original.uid); assert.equal(h.equipment.weapon.rarity, 'epic');
-assert.ok(Object.values(h.equipment.weapon.stats).reduce((a, b) => a + b, 0) < Object.values(original.stats).reduce((a, b) => a + b, 0) * 0.2, 'stats scaled down');
-assert.ok(h.equipment.weapon.enchant.value < 40);
+assert.equal(Object.values(h.equipment).filter(Boolean).length, 0, 'gear comes off');
+assert.equal(p.inventory.length, invBefore + equipped, 'into the inventory');
+const back = p.inventory.find(it => it.uid === original.uid);
+assert.deepEqual(back, original, 'unchanged (item level, stats, enchantment)');
 assert.equal(p.stats.ascensions, 1);
 assert.equal(p.zone, 'whispering_woods', 'party moved to the first zone');
-// reforging back up is exact (from the remembered original), also in steps
-const copy = JSON.parse(JSON.stringify(h.equipment.weapon));
-rescaleItem(copy, 25); rescaleItem(copy, CONFIG.levelCap);
-assert.deepEqual(copy.stats, original.stats);
-assert.equal(copy.enchant.value, 40);
-assert.equal(copy.statRef, undefined);
-ok(`ascended as ${first.name}: level 1, ${equipped} items kept and scaled to item level 1, reforging back is exact`);
+// gear the old rule scaled down comes back at its original level on login (reforging was removed)
+const old = JSON.parse(JSON.stringify(original));
+rescaleItem(old, 1);
+assert.ok(old.statRef && old.level === 1);
+h.equipment.weapon = old;
+delete p.noReforgeV1;
+L.migratePlayer(p);
+assert.equal(h.equipment.weapon, null, 'too high for the level-1 hero: taken off');
+const restored = p.inventory.find(it => it.uid === original.uid && it !== back);
+assert.ok(restored && restored.level === CONFIG.levelCap && !restored.statRef);
+assert.deepEqual(restored.stats, original.stats);
+assert.equal(restored.enchant.value, 40);
+p.inventory = p.inventory.filter(it => it !== restored);
+ok(`ascended as ${first.name}: level 1, ${equipped} items taken off unchanged; old scaled-down gear is restored on login`);
 
 // tree: base branches kept, subclass branch added, subclass ability reachable
 const base = getTree('warrior');
