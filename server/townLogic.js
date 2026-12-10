@@ -374,9 +374,9 @@ export function craftStrike(p, { buildingId, t }, now = Date.now()) {
   const w = requireWorker(p, buildingId);
   const s = wp.strike || fail('No strike waiting');
   const elapsed = now - s.startedAt;
-  let ms = Math.max(0, Number(t) || 0);
-  if (ms > elapsed + 500) ms = elapsed; // can't stop the marker in the future
-  const grade = ms > 10000 ? 'poor' : K.strikeGrade(s, ms);
+  const ms = Math.max(0, Number(t) || 0);
+  // a stop claimed in the future (more than network lag ahead) or after the marker ran out counts as Poor
+  const grade = ms > elapsed + 500 || ms > 10000 ? 'poor' : K.strikeGrade(s, ms);
   const r = K.applyAction(wp, s.action, { ch: w, buildingLevel: T.bLevel(p, buildingId), tool: K.equippedTool(p, buildingId), grade });
   return { grade, pos: K.strikePos(s, ms), ...r, ...afterAction(p, wp, w) };
 }
