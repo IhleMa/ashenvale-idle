@@ -269,7 +269,7 @@
       "group": "attribute"
     },
     "strPct": {
-      "label": "Strength",
+      "label": "Increased Strength",
       "base": 0.02,
       "perLevel": 0.0007,
       "pct": true,
@@ -280,7 +280,7 @@
       "group": "attribute"
     },
     "intPct": {
-      "label": "Intelligence",
+      "label": "Increased Intelligence",
       "base": 0.02,
       "perLevel": 0.0007,
       "pct": true,
@@ -291,7 +291,7 @@
       "group": "attribute"
     },
     "dexPct": {
-      "label": "Dexterity",
+      "label": "Increased Dexterity",
       "base": 0.02,
       "perLevel": 0.0007,
       "pct": true,
@@ -302,7 +302,7 @@
       "group": "attribute"
     },
     "vitPct": {
-      "label": "Vitality",
+      "label": "Increased Vitality",
       "base": 0.02,
       "perLevel": 0.0007,
       "pct": true,
@@ -313,7 +313,7 @@
       "group": "attribute"
     },
     "allPct": {
-      "label": "All Attributes",
+      "label": "Increased All Attributes",
       "base": 0.01,
       "perLevel": 0.0004,
       "pct": true,

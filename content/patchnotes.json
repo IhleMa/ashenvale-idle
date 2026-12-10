@@ -1,6 +1,19 @@
 {
   "entries": [
     {
+      "id": "2026-12-10",
+      "date": "2026-12-10",
+      "title": "Clearer attribute affixes",
+      "sections": [
+        {
+          "heading": "Items",
+          "items": [
+            "The percentage attribute affixes are now called \"Increased Strength\", \"Increased Intelligence\", \"Increased Dexterity\", \"Increased Vitality\" and \"Increased All Attributes\", so they can't be mixed up with the flat Strength/Intelligence/Dexterity/Vitality affixes (in tooltips, the ember reroll lists and the loot filter)."
+          ]
+        }
+      ]
+    },
+    {
       "id": "2026-12-04",
       "date": "2026-12-04",
       "title": "Active crafting, Druid rework, isometric town, new reroll window & more",
